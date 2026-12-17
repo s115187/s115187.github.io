@@ -151,3 +151,52 @@
     .log-box {
       background: var(--panel);
       border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      height: 108px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .log-line { color: var(--muted); }
+    .log-line:first-child { color: var(--text); font-weight: 700; }
+    .log-good { color: var(--good); }
+    .log-bad { color: #ff8f99; }
+    .log-gold { color: var(--accent); }
+
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 44px);
+      gap: 6px;
+      margin: 4px auto 0;
+    }
+
+    .ctrl-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ctrl-btn:active {
+      background
