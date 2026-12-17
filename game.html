@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
-  <title>深淵地牢 Abyss Dungeon (自由連續動作版)</title>
+  <title>深淵地牢 Abyss Dungeon (跑步動畫版)</title>
   <style>
     :root {
       --bg: #0b0910;
@@ -252,8 +252,8 @@
     <div id="overlay-start" class="overlay">
       <h1>深淵地牢</h1>
       <p>
-        手繪像素貼圖・<b>真正的自由連續移動與即時戰鬥</b><br>
-        <b>WASD / 方向鍵</b> 8 方向自由滑順移動（撞牆會順邊滑行）<br>
+        手繪像素貼圖・<b>多幀跑步動畫與即時連續動作</b><br>
+        <b>WASD / 方向鍵</b> 8 方向自由奔跑（撞牆會順邊滑行）<br>
         <b>空白鍵 / 滑鼠左鍵</b> 揮劍斬擊｜<b>R</b> 重開
       </p>
       <button id="btn-start">開始探險</button>
@@ -310,9 +310,9 @@
         "n": "#84cc16", "N": "#4d7c0f", "h": "#f3c69f", "H": "#c9936b"
       };
 
-      // ===== 16×16 角色與道具精靈圖 =====
+      // ===== 16×16 角色與道具精靈圖（含主角 3 幀跑步動畫） =====
       const SPRITES = {
-        player: [
+        player_idle: [
           "......rrrr......",
           ".....rRrrRr.....",
           "....llllllll....",
@@ -328,6 +328,42 @@
           ".....dd..dd.....",
           ".....zz..zz.....",
           "....zzx..xzz....",
+          "................"
+        ],
+        player_run1: [
+          "................",
+          ".....rrrr.......",
+          "....rRrrRr......",
+          "...llllllll.....",
+          "..lwwwwwwwwl....",
+          "..laakhhkaal.w..",
+          "..l..hhhh..l.w..",
+          ".rBBgBBBBgBB.w..",
+          "rRBBbBBBBBBb.l..",
+          ".b.ggBBBBBBg.a..",
+          "...b.dBBBBd.g...",
+          "...dd..BBBB.....",
+          "..zz...dd..dd...",
+          ".zzx.......zz...",
+          "...........xzz..",
+          "................"
+        ],
+        player_run2: [
+          "................",
+          ".....rrrr.......",
+          "....rRrrRr......",
+          "...llllllll.....",
+          "..lwwwwwwwwl....",
+          "..laakhhkaal....",
+          "..l..hhhh..l....",
+          ".rBBgBBBBgBB..w.",
+          ".rBBbBBBBBBbB.w.",
+          "..bggBBBBBBgg.w.",
+          "...g.BBBBBB.b.l.",
+          ".....dBBBBd...a.",
+          "....dd....dd....",
+          "...zz......zz...",
+          "...xzz....zzx...",
           "................"
         ],
         slime: [
@@ -688,6 +724,7 @@
         flip: false,
         speed: 4.8,
         walkPhase: 0,
+        dustTimer: 0,
         moving: false,
         atkCd: 0,
         invuln: 0,
@@ -712,16 +749,16 @@
         floatTexts.push({ gx: x, gy: y, dy: 0, text, color, life: 0.65, maxLife: 0.65 });
       }
 
-      function spawnParticles(gx, gy, color, count = 8) {
+      function spawnParticles(gx, gy, color, count = 8, speedScale = 1) {
         for (let i = 0; i < count; i++) {
           const angle = Math.random() * Math.PI * 2;
-          const speed = 1.6 + Math.random() * 2.8;
+          const speed = (1.6 + Math.random() * 2.8) * speedScale;
           particles.push({
             x: gx, y: gy,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 0.8,
+            vy: Math.sin(angle) * speed - 0.8 * speedScale,
             color, size: Math.random() < 0.5 ? 2 : 3,
-            life: 0.35 + Math.random() * 0.25, maxLife: 0.6
+            life: 0.3 + Math.random() * 0.2, maxLife: 0.5
           });
         }
       }
@@ -743,6 +780,7 @@
           flip: false,
           speed: 4.8,
           walkPhase: 0,
+          dustTimer: 0,
           moving: false,
           atkCd: 0,
           invuln: 0,
@@ -856,10 +894,9 @@
           types.push({ name: "深淵騎士", sprite: "knight", color: "#e0485a", hp: 34 + floor * 7, atk: 9 + floor, def: 3, xp: 26, speed: 1.9 });
         }
         const t = types[randInt(0, types.length - 1)];
-        enemies.push({ x, y, kx: 0, ky: 0, flash: 0, atkCd: 0, phase: Math.random() * 6, ...t, maxHp: t.hp });
+        enemies.push({ x, y, kx: 0, ky: 0, flash: 0, atkCd: 0, moving: false, flip: false, phase: Math.random() * 6, ...t, maxHp: t.hp });
       }
 
-      // ===== 連續碰撞檢查（支援貼牆滑行） =====
       function isSolid(x, y) {
         const tx = Math.floor(x);
         const ty = Math.floor(y);
@@ -890,7 +927,6 @@
         }
       }
 
-      // ===== 即時揮劍攻擊 =====
       function performAttack() {
         if (gameState !== "playing" || player.atkCd > 0) return;
         player.atkCd = 0.28;
@@ -962,7 +998,6 @@
         uiGold.textContent = player.gold;
       }
 
-      // ===== 遊戲邏輯更新（完全連續時間差驅動） =====
       function update(dt) {
         if (gameState !== "playing") return;
 
@@ -970,7 +1005,6 @@
         if (player.invuln > 0) player.invuln -= dt;
         if (player.flash > 0) player.flash -= dt;
 
-        // 1. 玩家 8 方向自由連續移動
         let mx = 0, my = 0;
         if (touchDir) {
           mx = touchDir[0];
@@ -997,13 +1031,19 @@
           const ny = player.y + my * player.speed * dt;
           if (canStand(player.x, ny)) player.y = ny;
 
-          player.walkPhase += dt * 15;
+          player.walkPhase += dt * 14;
+          player.dustTimer -= dt;
+          if (player.dustTimer <= 0) {
+            player.dustTimer = 0.14;
+            spawnParticles(player.x - mx * 0.25, player.y + 0.34, "#8a7da3", 2, 0.35);
+          }
           computeFOV();
+        } else {
+          player.walkPhase = 0;
         }
 
         if (heldKeys.has(" ")) performAttack();
 
-        // 2. 撿取物品
         for (let i = items.length - 1; i >= 0; i--) {
           const item = items[i];
           if (Math.hypot(player.x - item.x, player.y - item.y) < 0.65) {
@@ -1035,7 +1075,6 @@
           }
         }
 
-        // 3. 踩到石階下樓
         const ptx = Math.floor(player.x);
         const pty = Math.floor(player.y);
         if (map[pty] && map[pty][ptx] === TILE_STAIRS) {
@@ -1048,13 +1087,11 @@
           return;
         }
 
-        // 4. 怪物連續追蹤與碰撞傷害
         const decay = Math.exp(-10 * dt);
         for (const e of enemies) {
           if (e.flash > 0) e.flash -= dt;
           if (e.atkCd > 0) e.atkCd -= dt;
 
-          // 擊退滑行
           if (Math.abs(e.kx) > 0.01 || Math.abs(e.ky) > 0.01) {
             const knx = e.x + e.kx * dt;
             if (canStand(knx, e.y, 0.25)) e.x = knx;
@@ -1068,7 +1105,9 @@
           const dy = player.y - e.y;
           const dist = Math.hypot(dx, dy);
 
-          if (dist < 6.5 && dist > 0.55) {
+          e.moving = dist < 6.5 && dist > 0.55;
+          if (e.moving) {
+            e.flip = dx < 0;
             const vx = (dx / dist) * e.speed * dt;
             const vy = (dy / dist) * e.speed * dt;
             if (canStand(e.x + vx, e.y, 0.25)) e.x += vx;
@@ -1129,19 +1168,15 @@
         ctx.fillRect(tx - 1, ty - 3 - Math.round(flicker * 2), 3, 4);
       }
 
-      function drawFlippedSprite(sprite, x, y, size, flip) {
-        if (!flip) {
-          ctx.drawImage(sprite, x, y, size, size);
-        } else {
-          ctx.save();
-          ctx.translate(x + size, y);
-          ctx.scale(-1, 1);
-          ctx.drawImage(sprite, 0, 0, size, size);
-          ctx.restore();
-        }
+      function drawAnimatedSprite(sprite, cx, cy, size, flip, tilt = 0, squashX = 1, squashY = 1) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (tilt) ctx.rotate(tilt);
+        ctx.scale(flip ? -squashX : squashX, squashY);
+        ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+        ctx.restore();
       }
 
-      // ===== 渲染主迴圈 =====
       function render(now) {
         const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
         lastTime = now;
@@ -1217,31 +1252,42 @@
           ctx.drawImage(getSprite(i.type), ix, iy + bob, TILE, TILE);
         }
 
-        // 5. 敵人
+        // 5. 敵人（移動彈跳與壓扁伸展動畫）
         for (const e of enemies) {
           const tx = Math.floor(e.x), ty = Math.floor(e.y);
           if (!visible[ty] || !visible[ty][tx]) continue;
-          const bob = Math.sin(animClock * 4.5 + e.phase) * (TILE * 0.04);
-          const ex = offsetX + (e.x - 0.5) * TILE;
-          const ey = offsetY + (e.y - 0.5) * TILE + bob;
-          drawShadow(ex + TILE / 2, offsetY + (e.y + 0.36) * TILE, TILE * 0.28);
-          ctx.drawImage(getSprite(e.sprite, e.flash > 0), ex, ey, TILE, TILE);
+          const cycle = animClock * (e.moving ? 10 : 4) + e.phase;
+          const bounce = e.moving ? Math.abs(Math.sin(cycle)) * (TILE * 0.14) : Math.sin(cycle) * (TILE * 0.03);
+          const tilt = e.moving && e.sprite !== "slime" ? Math.sin(cycle) * 0.12 : 0;
+          const sqX = e.sprite === "slime" ? 1 + Math.sin(cycle) * 0.09 : 1;
+          const sqY = e.sprite === "slime" ? 1 - Math.sin(cycle) * 0.09 : 1;
+          const cx = offsetX + e.x * TILE;
+          const cy = offsetY + e.y * TILE - bounce;
+
+          drawShadow(cx, offsetY + (e.y + 0.36) * TILE, TILE * 0.28);
+          drawAnimatedSprite(getSprite(e.sprite, e.flash > 0), cx, cy, TILE, e.flip, tilt, sqX, sqY);
 
           const ratio = Math.max(0, e.hp / e.maxHp);
           ctx.fillStyle = "#2b0f14";
-          ctx.fillRect(ex + 3, ey - 4, TILE - 6, 3);
+          ctx.fillRect(cx - TILE / 2 + 3, cy - TILE / 2 - 4, TILE - 6, 3);
           ctx.fillStyle = "#ff4d6d";
-          ctx.fillRect(ex + 3, ey - 4, Math.ceil((TILE - 6) * ratio), 3);
+          ctx.fillRect(cx - TILE / 2 + 3, cy - TILE / 2 - 4, Math.ceil((TILE - 6) * ratio), 3);
         }
 
-        // 6. 玩家（連續奔跑上下起伏 + 轉向翻轉）
-        const runBob = player.moving
-          ? Math.abs(Math.sin(player.walkPhase)) * (TILE * 0.12)
-          : Math.sin(animClock * 4) * (TILE * 0.025);
-        const px = offsetX + (player.x - 0.5) * TILE;
-        const py = offsetY + (player.y - 0.5) * TILE - runBob;
-        drawShadow(px + TILE / 2, offsetY + (player.y + 0.36) * TILE, TILE * 0.3);
-        drawFlippedSprite(getSprite("player", player.flash > 0), px, py, TILE, player.flip);
+        // 6. 主角（真正 3 幀跑步動畫 + 身體前傾 + 起伏）
+        let playerFrame = "player_idle";
+        let runBob = Math.sin(animClock * 4) * (TILE * 0.025);
+        let runTilt = 0;
+        if (player.moving) {
+          const step = Math.floor(player.walkPhase / Math.PI) % 2;
+          playerFrame = step === 0 ? "player_run1" : "player_run2";
+          runBob = Math.abs(Math.sin(player.walkPhase)) * (TILE * 0.13);
+          runTilt = (player.flip ? -1 : 1) * 0.08;
+        }
+        const pcx = offsetX + player.x * TILE;
+        const pcy = offsetY + player.y * TILE - runBob;
+        drawShadow(pcx, offsetY + (player.y + 0.36) * TILE, TILE * 0.3);
+        drawAnimatedSprite(getSprite(playerFrame, player.flash > 0), pcx, pcy, TILE, player.flip, runTilt);
 
         // 7. 揮劍半月斬擊特效
         for (let i = slashes.length - 1; i >= 0; i--) {
