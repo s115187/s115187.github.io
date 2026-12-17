@@ -199,4 +199,572 @@
     }
 
     .ctrl-btn:active {
-      background
+      background: #2a2538;
+      border-color: var(--accent);
+    }
+
+    .btn-ghost {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    @media (min-width: 768px) {
+      .controls {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title">⚔ 深淵地牢</div>
+      <div class="stats">
+        <span class="stat">層數: <b id="ui-floor">1</b></span>
+        <span class="stat hp">HP: <b id="ui-hp">30/30</b></span>
+        <span class="stat">ATK: <b id="ui-atk">6</b></span>
+        <span class="stat">DEF: <b id="ui-def">2</b></span>
+        <span class="stat xp">LV.<b id="ui-lv">1</b> (<b id="ui-xp">0/20</b>)</span>
+        <span class="stat gold">💰 <b id="ui-gold">0</b></span>
+      </div>
+    </header>
+
+    <div class="game-wrap">
+      <canvas id="game" width="700" height="440"></canvas>
+
+      <div id="overlay-start" class="overlay">
+        <h1>深淵地牢</h1>
+        <p>
+          隨機生成地牢・回合制戰鬥・視野迷霧<br>
+          尋找發光的 <b>樓梯 (>)</b> 往更深層前進！<br>
+          使用 <b>WASD / 方向鍵</b> 移動與攻擊，<b>空白鍵</b> 原地待機回血。
+        </p>
+        <button id="btn-start">開始探險</button>
+      </div>
+
+      <div id="overlay-over" class="overlay hidden">
+        <h1>你倒下了…</h1>
+        <p id="over-summary"></p>
+        <button id="btn-restart">重新挑戰</button>
+      </div>
+    </div>
+
+    <div class="log-box" id="log-box"></div>
+
+    <div class="bottom-bar">
+      <div class="hint">操作：WASD / 方向鍵 移動・空白鍵 待機 | R 重新開始 | 音效開關</div>
+      <div>
+        <button class="btn-ghost" id="btn-sound">🔊 音效: 開</button>
+        <button class="btn-ghost" id="btn-reset">↻ 重開</button>
+      </div>
+    </div>
+
+    <!-- 手機版虛擬方向鍵 -->
+    <div class="controls">
+      <div></div>
+      <button class="ctrl-btn" data-dir="0,-1">▲</button>
+      <div></div>
+      <button class="ctrl-btn" data-dir="-1,0">◀</button>
+      <button class="ctrl-btn" data-dir="0,1">▼</button>
+      <button class="ctrl-btn" data-dir="1,0">▶</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ===== 遊戲常數 =====
+      const MAP_W = 35;
+      const MAP_H = 22;
+      const TILE = 20;
+      const FOV_RADIUS = 6;
+
+      const TILE_WALL = 0;
+      const TILE_FLOOR = 1;
+      const TILE_STAIRS = 2;
+
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+
+      const uiFloor = document.getElementById("ui-floor");
+      const uiHp = document.getElementById("ui-hp");
+      const uiAtk = document.getElementById("ui-atk");
+      const uiDef = document.getElementById("ui-def");
+      const uiLv = document.getElementById("ui-lv");
+      const uiXp = document.getElementById("ui-xp");
+      const uiGold = document.getElementById("ui-gold");
+      const logBox = document.getElementById("log-box");
+
+      const overlayStart = document.getElementById("overlay-start");
+      const overlayOver = document.getElementById("overlay-over");
+      const overSummary = document.getElementById("over-summary");
+      const btnSound = document.getElementById("btn-sound");
+
+      // ===== Web Audio 簡易音效 =====
+      let audioCtx = null;
+      let soundOn = true;
+
+      function playTone(freq, duration = 0.08, type = "square", vol = 0.06) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      // ===== 遊戲狀態 =====
+      let map = [];
+      let visible = [];
+      let explored = [];
+      let enemies = [];
+      let items = [];
+      let floatTexts = [];
+      let floor = 1;
+      let gameState = "start"; // start | playing | over
+      let kills = 0;
+
+      let player = {
+        x: 1, y: 1,
+        hp: 30, maxHp: 30,
+        atk: 6, def: 2,
+        lv: 1, xp: 0, nextXp: 20,
+        gold: 0
+      };
+
+      // ===== 工具函式 =====
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+      function addLog(text, cls = "") {
+        const div = document.createElement("div");
+        div.className = "log-line " + cls;
+        div.textContent = text;
+        logBox.prepend(div);
+        while (logBox.children.length > 40) {
+          logBox.removeChild(logBox.lastChild);
+        }
+      }
+
+      function addFloatText(x, y, text, color) {
+        floatTexts.push({ x: x * TILE + TILE / 2, y: y * TILE, text, color, life: 28 });
+      }
+
+      function initGame() {
+        floor = 1;
+        kills = 0;
+        logBox.innerHTML = "";
+        player = {
+          x: 1, y: 1,
+          hp: 30, maxHp: 30,
+          atk: 6, def: 2,
+          lv: 1, xp: 0, nextXp: 20,
+          gold: 0
+        };
+        generateFloor();
+        gameState = "playing";
+        overlayStart.classList.add("hidden");
+        overlayOver.classList.add("hidden");
+        addLog("你踏入了陰冷的深淵地牢第 1 層…", "log-gold");
+        updateUI();
+        render();
+      }
+
+      // ===== 隨機地牢生成 =====
+      function generateFloor() {
+        map = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(TILE_WALL));
+        visible = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(false));
+        explored = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(false));
+        enemies = [];
+        items = [];
+        floatTexts = [];
+
+        const rooms = [];
+        const maxRooms = 9;
+
+        for (let i = 0; i < 40 && rooms.length < maxRooms; i++) {
+          const w = randInt(4, 8);
+          const h = randInt(4, 6);
+          const x = randInt(1, MAP_W - w - 2);
+          const y = randInt(1, MAP_H - h - 2);
+          const newRoom = { x, y, w, h, cx: Math.floor(x + w / 2), cy: Math.floor(y + h / 2) };
+
+          const overlaps = rooms.some(
+            r => x < r.x + r.w + 1 && x + w + 1 > r.x && y < r.y + r.h + 1 && y + h + 1 > r.y
+          );
+          if (overlaps) continue;
+
+          for (let ry = y; ry < y + h; ry++) {
+            for (let rx = x; rx < x + w; rx++) {
+              map[ry][rx] = TILE_FLOOR;
+            }
+          }
+
+          if (rooms.length > 0) {
+            const prev = rooms[rooms.length - 1];
+            carveCorridor(prev.cx, prev.cy, newRoom.cx, newRoom.cy);
+          }
+
+          rooms.push(newRoom);
+        }
+
+        // 玩家放在第一個房間
+        player.x = rooms[0].cx;
+        player.y = rooms[0].cy;
+
+        // 樓梯放在最後一個房間
+        const last = rooms[rooms.length - 1];
+        map[last.cy][last.cx] = TILE_STAIRS;
+
+        // 生成怪物與物品
+        for (let i = 1; i < rooms.length; i++) {
+          const r = rooms[i];
+          const enemyCount = randInt(1, Math.min(3, 1 + Math.floor(floor / 2)));
+          for (let e = 0; e < enemyCount; e++) {
+            const ex = randInt(r.x, r.x + r.w - 1);
+            const ey = randInt(r.y, r.y + r.h - 1);
+            if ((ex === last.cx && ey === last.cy) || enemyAt(ex, ey)) continue;
+            spawnEnemy(ex, ey);
+          }
+
+          if (Math.random() < 0.7) {
+            const ix = randInt(r.x, r.x + r.w - 1);
+            const iy = randInt(r.y, r.y + r.h - 1);
+            if (!(ix === last.cx && iy === last.cy) && !itemAt(ix, iy)) {
+              const roll = Math.random();
+              if (roll < 0.45) items.push({ x: ix, y: iy, type: "potion", glyph: "!", color: "#ff6b81", name: "生命藥水" });
+              else if (roll < 0.8) items.push({ x: ix, y: iy, type: "gold", glyph: "$", color: "#f5c542", name: "金幣袋", val: randInt(8, 18) + floor * 4 });
+              else if (roll < 0.9) items.push({ x: ix, y: iy, type: "atk", glyph: "†", color: "#70d6ff", name: "磨刀石" });
+              else items.push({ x: ix, y: iy, type: "def", glyph: "◈", color: "#a29bfe", name: "護甲片" });
+            }
+          }
+        }
+
+        computeFOV();
+      }
+
+      function carveCorridor(x1, y1, x2, y2) {
+        let x = x1, y = y1;
+        if (Math.random() < 0.5) {
+          while (x !== x2) { map[y][x] = TILE_FLOOR; x += x < x2 ? 1 : -1; }
+          while (y !== y2) { map[y][x] = TILE_FLOOR; y += y < y2 ? 1 : -1; }
+        } else {
+          while (y !== y2) { map[y][x] = TILE_FLOOR; y += y < y2 ? 1 : -1; }
+          while (x !== x2) { map[y][x] = TILE_FLOOR; x += x < x2 ? 1 : -1; }
+        }
+        map[y2][x2] = TILE_FLOOR;
+      }
+
+      function spawnEnemy(x, y) {
+        const types = [
+          { name: "史萊姆", glyph: "s", color: "#55efc4", hp: 10 + floor * 3, atk: 3 + floor, def: 0, xp: 8 },
+          { name: "哥布林", glyph: "g", color: "#a3cb38", hp: 14 + floor * 4, atk: 5 + floor, def: 1, xp: 12 },
+          { name: "骷髏兵", glyph: "k", color: "#dfe6e9", hp: 18 + floor * 5, atk: 6 + floor, def: 2, xp: 16 }
+        ];
+        if (floor >= 3) {
+          types.push({ name: "深淵騎士", glyph: "K", color: "#ff7675", hp: 28 + floor * 6, atk: 9 + floor, def: 3, xp: 26 });
+        }
+        const t = types[randInt(0, types.length - 1)];
+        enemies.push({ x, y, ...t, maxHp: t.hp });
+      }
+
+      const enemyAt = (x, y) => enemies.find(e => e.x === x && e.y === y);
+      const itemAt = (x, y) => items.find(i => i.x === x && i.y === y);
+
+      // ===== 視野迷霧 (簡易距離判斷) =====
+      function computeFOV() {
+        for (let y = 0; y < MAP_H; y++) {
+          for (let x = 0; x < MAP_W; x++) {
+            visible[y][x] = false;
+          }
+        }
+        for (let y = player.y - FOV_RADIUS; y <= player.y + FOV_RADIUS; y++) {
+          for (let x = player.x - FOV_RADIUS; x <= player.x + FOV_RADIUS; x++) {
+            if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) continue;
+            if (Math.hypot(x - player.x, y - player.y) <= FOV_RADIUS) {
+              visible[y][x] = true;
+              explored[y][x] = true;
+            }
+          }
+        }
+      }
+
+      // ===== 玩家行動與回合 =====
+      function tryMove(dx, dy) {
+        if (gameState !== "playing") return;
+
+        // 待機回血
+        if (dx === 0 && dy === 0) {
+          if (player.hp < player.maxHp && Math.random() < 0.65) {
+            player.hp = Math.min(player.maxHp, player.hp + 1);
+            addFloatText(player.x, player.y, "+1", "#4fd18b");
+          }
+          enemyTurn();
+          updateUI();
+          return;
+        }
+
+        const nx = player.x + dx;
+        const ny = player.y + dy;
+        if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) return;
+        if (map[ny][nx] === TILE_WALL) return;
+
+        const target = enemyAt(nx, ny);
+        if (target) {
+          // 攻擊敵人
+          const dmg = Math.max(1, player.atk - target.def + randInt(-1, 2));
+          target.hp -= dmg;
+          playTone(220, 0.08, "sawtooth", 0.07);
+          addFloatText(target.x, target.y, `-${dmg}`, "#ffd166");
+          addLog(`你擊中了 ${target.name}，造成 ${dmg} 點傷害！`);
+
+          if (target.hp <= 0) {
+            enemies = enemies.filter(e => e !== target);
+            kills++;
+            gainXp(target.xp);
+            const g = randInt(3, 8) + floor * 2;
+            player.gold += g;
+            addLog(`${target.name} 倒下了！獲得 ${target.xp} XP 與 ${g} 金幣。`, "log-good");
+          }
+        } else {
+          player.x = nx;
+          player.y = ny;
+          playTone(130, 0.04, "triangle", 0.03);
+
+          // 撿取物品
+          const item = itemAt(nx, ny);
+          if (item) {
+            if (item.type === "potion") {
+              const heal = Math.min(player.maxHp - player.hp, 12 + floor * 2);
+              player.hp += heal;
+              addLog(`喝下了${item.name}，恢復 ${heal} HP！`, "log-good");
+              addFloatText(player.x, player.y, `+${heal}`, "#4fd18b");
+            } else if (item.type === "gold") {
+              player.gold += item.val;
+              addLog(`拾取了 ${item.val} 金幣！`, "log-gold");
+              addFloatText(player.x, player.y, `+${item.val}G`, "#f5c542");
+            } else if (item.type === "atk") {
+              player.atk += 2;
+              addLog(`獲得了${item.name}，攻擊力 +2！`, "log-gold");
+              addFloatText(player.x, player.y, "ATK+2", "#70d6ff");
+            } else if (item.type === "def") {
+              player.def += 1;
+              addLog(`獲得了${item.name}，防禦力 +1！`, "log-gold");
+              addFloatText(player.x, player.y, "DEF+1", "#a29bfe");
+            }
+            items = items.filter(i => i !== item);
+            playTone(520, 0.09, "sine", 0.06);
+          }
+
+          // 下樓梯
+          if (map[ny][nx] === TILE_STAIRS) {
+            floor++;
+            playTone(330, 0.1, "sine", 0.07);
+            setTimeout(() => playTone(440, 0.12, "sine", 0.07), 80);
+            addLog(`你沿著樓梯下降到了第 ${floor} 層！`, "log-gold");
+            generateFloor();
+            updateUI();
+            return;
+          }
+        }
+
+        computeFOV();
+        enemyTurn();
+        updateUI();
+      }
+
+      function gainXp(amount) {
+        player.xp += amount;
+        while (player.xp >= player.nextXp) {
+          player.xp -= player.nextXp;
+          player.lv++;
+          player.nextXp = Math.floor(player.nextXp * 1.4);
+          player.maxHp += 6;
+          player.hp = player.maxHp;
+          player.atk += 2;
+          player.def += 1;
+          playTone(660, 0.15, "sine", 0.08);
+          addLog(`🎉 升級了！現在是 LV.${player.lv}（生命全滿，ATK+2，DEF+1）`, "log-gold");
+          addFloatText(player.x, player.y, "LEVEL UP!", "#f5c542");
+        }
+      }
+
+      // ===== 敵人回合 =====
+      function enemyTurn() {
+        for (const e of enemies) {
+          const dist = Math.hypot(player.x - e.x, player.y - e.y);
+          if (dist > 7) continue;
+
+          if (Math.abs(player.x - e.x) + Math.abs(player.y - e.y) === 1) {
+            const dmg = Math.max(1, e.atk - player.def + randInt(-1, 1));
+            player.hp -= dmg;
+            playTone(95, 0.1, "sawtooth", 0.07);
+            addFloatText(player.x, player.y, `-${dmg}`, "#ff6b6b");
+            addLog(`${e.name} 攻擊了你，造成 ${dmg} 點傷害！`, "log-bad");
+
+            if (player.hp <= 0) {
+              player.hp = 0;
+              gameState = "over";
+              overSummary.textContent = `你抵達了第 ${floor} 層｜等級 LV.${player.lv}｜擊敗 ${kills} 隻怪物｜獲得 ${player.gold} 金幣`;
+              overlayOver.classList.remove("hidden");
+              break;
+            }
+          } else {
+            const dx = Math.sign(player.x - e.x);
+            const dy = Math.sign(player.y - e.y);
+            const trySteps = Math.abs(player.x - e.x) > Math.abs(player.y - e.y)
+              ? [[dx, 0], [0, dy]]
+              : [[0, dy], [dx, 0]];
+
+            for (const [sx, sy] of trySteps) {
+              const nx = e.x + sx;
+              const ny = e.y + sy;
+              if (map[ny][nx] !== TILE_WALL && !enemyAt(nx, ny) && !(nx === player.x && ny === player.y)) {
+                e.x = nx;
+                e.y = ny;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      function updateUI() {
+        uiFloor.textContent = floor;
+        uiHp.textContent = `${player.hp}/${player.maxHp}`;
+        uiAtk.textContent = player.atk;
+        uiDef.textContent = player.def;
+        uiLv.textContent = player.lv;
+        uiXp.textContent = `${player.xp}/${player.nextXp}`;
+        uiGold.textContent = player.gold;
+      }
+
+      // ===== 畫面渲染 =====
+      function render() {
+        ctx.fillStyle = "#09080c";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // ★ 修正：地圖還沒生成前先不繪製，避免出現 undefined 錯誤導致黑畫面
+        if (!explored || explored.length === 0) {
+          requestAnimationFrame(render);
+          return;
+        }
+
+        ctx.font = "bold 16px 'Courier New', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let y = 0; y < MAP_H; y++) {
+          for (let x = 0; x < MAP_W; x++) {
+            if (!explored[y][x]) continue;
+            const px = x * TILE;
+            const py = y * TILE;
+            const isVis = visible[y][x];
+            const tile = map[y][x];
+
+            if (tile === TILE_WALL) {
+              ctx.fillStyle = isVis ? "#2b2638" : "#15131c";
+              ctx.fillRect(px, py, TILE, TILE);
+              ctx.fillStyle = isVis ? "#3d364f" : "#1d1a26";
+              ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+            } else {
+              ctx.fillStyle = isVis ? "#181520" : "#0e0c13";
+              ctx.fillRect(px, py, TILE, TILE);
+              if (tile === TILE_STAIRS) {
+                ctx.fillStyle = isVis ? "#f5c542" : "#70591c";
+                ctx.fillText(">", px + TILE / 2, py + TILE / 2 + 1);
+              } else if (isVis) {
+                ctx.fillStyle = "#2b2638";
+                ctx.fillRect(px + TILE / 2 - 1, py + TILE / 2 - 1, 2, 2);
+              }
+            }
+          }
+        }
+
+        // 物品
+        for (const i of items) {
+          if (!visible[i.y][i.x]) continue;
+          ctx.fillStyle = i.color;
+          ctx.fillText(i.glyph, i.x * TILE + TILE / 2, i.y * TILE + TILE / 2 + 1);
+        }
+
+        // 敵人
+        for (const e of enemies) {
+          if (!visible[e.y][e.x]) continue;
+          ctx.fillStyle = e.color;
+          ctx.fillText(e.glyph, e.x * TILE + TILE / 2, e.y * TILE + TILE / 2 + 1);
+          // 簡易血條
+          const ratio = Math.max(0, e.hp / e.maxHp);
+          ctx.fillStyle = "#3a1a20";
+          ctx.fillRect(e.x * TILE + 2, e.y * TILE + 1, TILE - 4, 2);
+          ctx.fillStyle = "#e05260";
+          ctx.fillRect(e.x * TILE + 2, e.y * TILE + 1, (TILE - 4) * ratio, 2);
+        }
+
+        // 玩家
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("@", player.x * TILE + TILE / 2, player.y * TILE + TILE / 2 + 1);
+
+        // 漂浮傷害數字
+        ctx.font = "bold 12px 'Courier New', monospace";
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+          const ft = floatTexts[i];
+          ctx.globalAlpha = Math.max(0, ft.life / 28);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.globalAlpha = 1;
+          ft.y -= 0.7;
+          ft.life--;
+          if (ft.life <= 0) floatTexts.splice(i, 1);
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      // ===== 事件綁定 =====
+      window.addEventListener("keydown", e => {
+        const key = e.key.toLowerCase();
+        if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
+          e.preventDefault();
+        }
+        if (key === "r" && gameState !== "start") { initGame(); return; }
+        if (gameState !== "playing") return;
+
+        if (key === "w" || key === "arrowup") tryMove(0, -1);
+        else if (key === "s" || key === "arrowdown") tryMove(0, 1);
+        else if (key === "a" || key === "arrowleft") tryMove(-1, 0);
+        else if (key === "d" || key === "arrowright") tryMove(1, 0);
+        else if (key === " " || key === "e") tryMove(0, 0);
+      });
+
+      document.querySelectorAll(".ctrl-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [dx, dy] = btn.dataset.dir.split(",").map(Number);
+          tryMove(dx, dy);
+        });
+      });
+
+      document.getElementById("btn-start").addEventListener("click", initGame);
+      document.getElementById("btn-restart").addEventListener("click", initGame);
+      document.getElementById("btn-reset").addEventListener("click", initGame);
+
+      btnSound.addEventListener("click", () => {
+        soundOn = !soundOn;
+        btnSound.textContent = soundOn ? "🔊 音效: 開" : "🔇 音效: 關";
+      });
+
+      // 初始繪製空背景
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
