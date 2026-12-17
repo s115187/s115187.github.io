@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
   <title>深淵地牢 Abyss Dungeon</title>
   <style>
     :root {
-      --bg: #0f0e13;
-      --panel: #191721;
-      --border: #2f2b3d;
+      --bg: #09080c;
+      --panel: rgba(25, 23, 33, 0.78);
+      --border: rgba(255, 255, 255, 0.14);
       --text: #eae6f0;
-      --muted: #9890a8;
+      --muted: #a69fb5;
       --accent: #f5c542;
-      --hp: #e05260;
-      --xp: #4da6ff;
       --good: #4fd18b;
     }
 
@@ -23,41 +22,56 @@
       -webkit-user-select: none;
     }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
       font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
     }
 
-    .app {
+    /* 全畫面畫布容器 */
+    .game-wrap {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
       width: 100%;
-      max-width: 720px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      height: 100%;
+      image-rendering: pixelated;
     }
 
+    /* 懸浮頂部狀態列 */
     header {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 10;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
       background: var(--panel);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 8px 14px;
+      pointer-events: auto;
     }
 
     .title {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: var(--accent);
       letter-spacing: 1px;
@@ -66,12 +80,12 @@
     .stats {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       font-size: 0.85rem;
     }
 
     .stat {
-      background: #121018;
+      background: rgba(12, 10, 18, 0.75);
       border: 1px solid var(--border);
       padding: 3px 8px;
       border-radius: 6px;
@@ -81,36 +95,56 @@
     .stat.xp { color: #8ec7ff; border-color: #244466; }
     .stat.gold { color: var(--accent); border-color: #574518; }
 
-    .game-wrap {
-      position: relative;
-      background: #09080c;
-      border: 2px solid var(--border);
+    /* 懸浮左下角戰鬥日誌 */
+    .log-box {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      z-index: 10;
+      width: min(400px, calc(100vw - 24px));
+      max-height: 112px;
+      overflow-y: auto;
+      background: var(--panel);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      overflow: hidden;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      pointer-events: auto;
+    }
+
+    .log-line { color: var(--muted); }
+    .log-line:first-child { color: var(--text); font-weight: 700; }
+    .log-good { color: var(--good); }
+    .log-bad { color: #ff8f99; }
+    .log-gold { color: var(--accent); }
+
+    /* 懸浮右下角工具按鈕 */
+    .tool-bar {
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      z-index: 10;
       display: flex;
-      justify-content: center;
       align-items: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      gap: 6px;
     }
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      image-rendering: pixelated;
-    }
-
+    /* 開始與結束覆蓋層 */
     .overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: rgba(9, 8, 12, 0.86);
+      z-index: 30;
+      background: rgba(9, 8, 12, 0.88);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 20px;
-      gap: 14px;
+      gap: 16px;
     }
 
     .overlay.hidden {
@@ -120,16 +154,16 @@
     .overlay h1 {
       margin: 0;
       color: var(--accent);
-      font-size: 1.8rem;
-      letter-spacing: 2px;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: 3px;
     }
 
     .overlay p {
       margin: 0;
       color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.6;
-      max-width: 420px;
+      font-size: 0.96rem;
+      line-height: 1.7;
+      max-width: 460px;
     }
 
     button {
@@ -137,10 +171,10 @@
       color: #181409;
       border: none;
       border-radius: 8px;
-      padding: 10px 20px;
+      padding: 11px 24px;
       font-family: inherit;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       cursor: pointer;
       transition: transform 0.08s ease, filter 0.15s ease;
     }
@@ -148,46 +182,30 @@
     button:hover { filter: brightness(1.08); }
     button:active { transform: scale(0.96); }
 
-    .log-box {
+    .btn-ghost {
       background: var(--panel);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      height: 108px;
-      overflow-y: auto;
-      font-size: 0.82rem;
-      line-height: 1.5;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 7px 12px;
+      font-size: 0.8rem;
     }
 
-    .log-line { color: var(--muted); }
-    .log-line:first-child { color: var(--text); font-weight: 700; }
-    .log-good { color: var(--good); }
-    .log-bad { color: #ff8f99; }
-    .log-gold { color: var(--accent); }
-
-    .bottom-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
+    /* 手機版虛擬方向鍵（懸浮於右下角） */
     .controls {
+      position: fixed;
+      bottom: 58px;
+      right: 12px;
+      z-index: 15;
       display: grid;
-      grid-template-columns: repeat(3, 52px);
-      grid-template-rows: repeat(2, 44px);
+      grid-template-columns: repeat(3, 50px);
+      grid-template-rows: repeat(2, 46px);
       gap: 6px;
-      margin: 4px auto 0;
     }
 
     .ctrl-btn {
-      background: var(--panel);
+      background: rgba(25, 23, 33, 0.82);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -203,23 +221,25 @@
       border-color: var(--accent);
     }
 
-    .btn-ghost {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      font-size: 0.8rem;
-    }
-
     @media (min-width: 768px) {
       .controls {
         display: none;
       }
     }
+
+    @media (max-width: 767px) {
+      .log-box {
+        width: calc(100vw - 186px);
+        max-height: 92px;
+        font-size: 0.72rem;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="game-wrap">
+    <canvas id="game"></canvas>
+
     <header>
       <div class="title">⚔ 深淵地牢</div>
       <div class="stats">
@@ -232,34 +252,11 @@
       </div>
     </header>
 
-    <div class="game-wrap">
-      <canvas id="game" width="700" height="440"></canvas>
-
-      <div id="overlay-start" class="overlay">
-        <h1>深淵地牢</h1>
-        <p>
-          隨機生成地牢・回合制戰鬥・視野迷霧<br>
-          尋找發光的 <b>樓梯 (>)</b> 往更深層前進！<br>
-          使用 <b>WASD / 方向鍵</b> 移動與攻擊，<b>空白鍵</b> 原地待機回血。
-        </p>
-        <button id="btn-start">開始探險</button>
-      </div>
-
-      <div id="overlay-over" class="overlay hidden">
-        <h1>你倒下了…</h1>
-        <p id="over-summary"></p>
-        <button id="btn-restart">重新挑戰</button>
-      </div>
-    </div>
-
     <div class="log-box" id="log-box"></div>
 
-    <div class="bottom-bar">
-      <div class="hint">操作：WASD / 方向鍵 移動・空白鍵 待機 | R 重新開始 | 音效開關</div>
-      <div>
-        <button class="btn-ghost" id="btn-sound">🔊 音效: 開</button>
-        <button class="btn-ghost" id="btn-reset">↻ 重開</button>
-      </div>
+    <div class="tool-bar">
+      <button class="btn-ghost" id="btn-sound">🔊 音效: 開</button>
+      <button class="btn-ghost" id="btn-reset">↻ 重開</button>
     </div>
 
     <!-- 手機版虛擬方向鍵 -->
@@ -271,6 +268,22 @@
       <button class="ctrl-btn" data-dir="0,1">▼</button>
       <button class="ctrl-btn" data-dir="1,0">▶</button>
     </div>
+
+    <div id="overlay-start" class="overlay">
+      <h1>深淵地牢</h1>
+      <p>
+        隨機生成地牢・回合制戰鬥・視野迷霧<br>
+        尋找發光的 <b>樓梯 (&gt;)</b> 往更深層前進！<br>
+        使用 <b>WASD / 方向鍵</b> 移動與攻擊，<b>空白鍵</b> 原地待機回血，<b>R</b> 重開。
+      </p>
+      <button id="btn-start">開始探險</button>
+    </div>
+
+    <div id="overlay-over" class="overlay hidden">
+      <h1>你倒下了…</h1>
+      <p id="over-summary"></p>
+      <button id="btn-restart">重新挑戰</button>
+    </div>
   </div>
 
   <script>
@@ -278,7 +291,6 @@
       // ===== 遊戲常數 =====
       const MAP_W = 35;
       const MAP_H = 22;
-      const TILE = 20;
       const FOV_RADIUS = 6;
 
       const TILE_WALL = 0;
@@ -287,6 +299,26 @@
 
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d");
+
+      // 動態計算畫布與格子尺寸（滿版自適應）
+      let TILE = 24;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        TILE = Math.max(12, Math.floor(Math.min((w - 16) / MAP_W, (h - 16) / MAP_H)));
+        offsetX = Math.floor((w - MAP_W * TILE) / 2);
+        offsetY = Math.floor((h - MAP_H * TILE) / 2);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
 
       const uiFloor = document.getElementById("ui-floor");
       const uiHp = document.getElementById("ui-hp");
@@ -356,7 +388,7 @@
       }
 
       function addFloatText(x, y, text, color) {
-        floatTexts.push({ x: x * TILE + TILE / 2, y: y * TILE, text, color, life: 28 });
+        floatTexts.push({ gx: x, gy: y, dy: 0, text, color, life: 28 });
       }
 
       function initGame() {
@@ -376,7 +408,6 @@
         overlayOver.classList.add("hidden");
         addLog("你踏入了陰冷的深淵地牢第 1 層…", "log-gold");
         updateUI();
-        render();
       }
 
       // ===== 隨機地牢生成 =====
@@ -417,15 +448,12 @@
           rooms.push(newRoom);
         }
 
-        // 玩家放在第一個房間
         player.x = rooms[0].cx;
         player.y = rooms[0].cy;
 
-        // 樓梯放在最後一個房間
         const last = rooms[rooms.length - 1];
         map[last.cy][last.cx] = TILE_STAIRS;
 
-        // 生成怪物與物品
         for (let i = 1; i < rooms.length; i++) {
           const r = rooms[i];
           const enemyCount = randInt(1, Math.min(3, 1 + Math.floor(floor / 2)));
@@ -480,7 +508,7 @@
       const enemyAt = (x, y) => enemies.find(e => e.x === x && e.y === y);
       const itemAt = (x, y) => items.find(i => i.x === x && i.y === y);
 
-      // ===== 視野迷霧 (簡易距離判斷) =====
+      // ===== 視野迷霧 =====
       function computeFOV() {
         for (let y = 0; y < MAP_H; y++) {
           for (let x = 0; x < MAP_W; x++) {
@@ -502,7 +530,6 @@
       function tryMove(dx, dy) {
         if (gameState !== "playing") return;
 
-        // 待機回血
         if (dx === 0 && dy === 0) {
           if (player.hp < player.maxHp && Math.random() < 0.65) {
             player.hp = Math.min(player.maxHp, player.hp + 1);
@@ -520,7 +547,6 @@
 
         const target = enemyAt(nx, ny);
         if (target) {
-          // 攻擊敵人
           const dmg = Math.max(1, player.atk - target.def + randInt(-1, 2));
           target.hp -= dmg;
           playTone(220, 0.08, "sawtooth", 0.07);
@@ -540,7 +566,6 @@
           player.y = ny;
           playTone(130, 0.04, "triangle", 0.03);
 
-          // 撿取物品
           const item = itemAt(nx, ny);
           if (item) {
             if (item.type === "potion") {
@@ -565,7 +590,6 @@
             playTone(520, 0.09, "sine", 0.06);
           }
 
-          // 下樓梯
           if (map[ny][nx] === TILE_STAIRS) {
             floor++;
             playTone(330, 0.1, "sine", 0.07);
@@ -651,23 +675,23 @@
       // ===== 畫面渲染 =====
       function render() {
         ctx.fillStyle = "#09080c";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
-        // ★ 修正：地圖還沒生成前先不繪製，避免出現 undefined 錯誤導致黑畫面
         if (!explored || explored.length === 0) {
           requestAnimationFrame(render);
           return;
         }
 
-        ctx.font = "bold 16px 'Courier New', monospace";
+        const fontSize = Math.max(10, Math.floor(TILE * 0.78));
+        ctx.font = `bold ${fontSize}px 'Courier New', monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
         for (let y = 0; y < MAP_H; y++) {
           for (let x = 0; x < MAP_W; x++) {
             if (!explored[y][x]) continue;
-            const px = x * TILE;
-            const py = y * TILE;
+            const px = offsetX + x * TILE;
+            const py = offsetY + y * TILE;
             const isVis = visible[y][x];
             const tile = map[y][x];
 
@@ -694,35 +718,38 @@
         for (const i of items) {
           if (!visible[i.y][i.x]) continue;
           ctx.fillStyle = i.color;
-          ctx.fillText(i.glyph, i.x * TILE + TILE / 2, i.y * TILE + TILE / 2 + 1);
+          ctx.fillText(i.glyph, offsetX + i.x * TILE + TILE / 2, offsetY + i.y * TILE + TILE / 2 + 1);
         }
 
         // 敵人
         for (const e of enemies) {
           if (!visible[e.y][e.x]) continue;
+          const ex = offsetX + e.x * TILE;
+          const ey = offsetY + e.y * TILE;
           ctx.fillStyle = e.color;
-          ctx.fillText(e.glyph, e.x * TILE + TILE / 2, e.y * TILE + TILE / 2 + 1);
-          // 簡易血條
+          ctx.fillText(e.glyph, ex + TILE / 2, ey + TILE / 2 + 1);
           const ratio = Math.max(0, e.hp / e.maxHp);
           ctx.fillStyle = "#3a1a20";
-          ctx.fillRect(e.x * TILE + 2, e.y * TILE + 1, TILE - 4, 2);
+          ctx.fillRect(ex + 2, ey + 1, TILE - 4, 2);
           ctx.fillStyle = "#e05260";
-          ctx.fillRect(e.x * TILE + 2, e.y * TILE + 1, (TILE - 4) * ratio, 2);
+          ctx.fillRect(ex + 2, ey + 1, (TILE - 4) * ratio, 2);
         }
 
         // 玩家
         ctx.fillStyle = "#ffffff";
-        ctx.fillText("@", player.x * TILE + TILE / 2, player.y * TILE + TILE / 2 + 1);
+        ctx.fillText("@", offsetX + player.x * TILE + TILE / 2, offsetY + player.y * TILE + TILE / 2 + 1);
 
         // 漂浮傷害數字
-        ctx.font = "bold 12px 'Courier New', monospace";
+        ctx.font = `bold ${Math.max(11, Math.floor(TILE * 0.55))}px 'Courier New', monospace`;
         for (let i = floatTexts.length - 1; i >= 0; i--) {
           const ft = floatTexts[i];
+          const fx = offsetX + ft.gx * TILE + TILE / 2;
+          const fy = offsetY + ft.gy * TILE + ft.dy;
           ctx.globalAlpha = Math.max(0, ft.life / 28);
           ctx.fillStyle = ft.color;
-          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.fillText(ft.text, fx, fy);
           ctx.globalAlpha = 1;
-          ft.y -= 0.7;
+          ft.dy -= 0.7;
           ft.life--;
           if (ft.life <= 0) floatTexts.splice(i, 1);
         }
@@ -762,7 +789,6 @@
         btnSound.textContent = soundOn ? "🔊 音效: 開" : "🔇 音效: 關";
       });
 
-      // 初始繪製空背景
       requestAnimationFrame(render);
     })();
   </script>
