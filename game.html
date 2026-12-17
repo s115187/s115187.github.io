@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
-  <title>深淵地牢 Abyss Dungeon (高細緻像素版)</title>
+  <title>深淵地牢 Abyss Dungeon (像素繪圖版)</title>
   <style>
     :root {
-      --bg: #08060c;
-      --panel: rgba(18, 14, 28, 0.86);
-      --border: #594b78;
+      --bg: #0b0910;
+      --panel: rgba(18, 14, 26, 0.88);
+      --border: #635382;
       --text: #f3effa;
       --muted: #a69db8;
       --accent: #f7c948;
@@ -127,7 +127,7 @@
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: radial-gradient(circle at center, rgba(28, 22, 42, 0.92), rgba(8, 6, 12, 0.97));
+      background: radial-gradient(circle at center, rgba(30, 23, 46, 0.92), rgba(8, 6, 12, 0.97));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -251,7 +251,7 @@
     <div id="overlay-start" class="overlay">
       <h1>深淵地牢</h1>
       <p>
-        高細緻 16×16 像素角色・立體地牢建築與火把光影<br>
+        手繪像素貼圖・深色描邊角色・火把與微塵光影<br>
         尋找發光的 <b>石階</b> 往更深層前進！<br>
         <b>WASD / 方向鍵</b> 移動與攻擊｜<b>空白鍵</b> 原地待機回血｜<b>R</b> 重開
       </p>
@@ -268,8 +268,8 @@
   <script>
     (() => {
       // ===== 遊戲常數 =====
-      const MAP_W = 31;
-      const MAP_H = 19;
+      const MAP_W = 29;
+      const MAP_H = 18;
       const FOV_RADIUS = 6;
       const TILE_WALL = 0;
       const TILE_FLOOR = 1;
@@ -278,7 +278,7 @@
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d");
 
-      let TILE = 32;
+      let TILE = 34;
       let offsetX = 0;
       let offsetY = 0;
 
@@ -291,17 +291,17 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.imageSmoothingEnabled = false;
 
-        TILE = Math.max(18, Math.floor(Math.min((w - 16) / MAP_W, (h - 16) / MAP_H)));
+        TILE = Math.max(20, Math.floor(Math.min((w - 16) / MAP_W, (h - 16) / MAP_H)));
         offsetX = Math.floor((w - MAP_W * TILE) / 2);
         offsetY = Math.floor((h - MAP_H * TILE) / 2);
       }
       window.addEventListener("resize", resizeCanvas);
       resizeCanvas();
 
-      // ===== 16×16 擴充調色盤 =====
+      // ===== 調色盤 =====
       const PAL = {
         ".": null,
-        "w": "#ffffff", "l": "#d9e2ec", "a": "#9fb3c8", "m": "#627d98", "d": "#334e68", "k": "#14101c",
+        "w": "#ffffff", "l": "#d9e2ec", "a": "#9fb3c8", "m": "#627d98", "d": "#334e68", "k": "#110d17",
         "g": "#f7c948", "y": "#fff0b3", "o": "#c9971a", "z": "#7a4b2a", "x": "#4d2d18",
         "r": "#e0485a", "R": "#9e1f33", "p": "#ff9eb0",
         "b": "#3b82f6", "B": "#1e40af", "c": "#7dd3fc", "C": "#a78bfa",
@@ -309,7 +309,7 @@
         "n": "#84cc16", "N": "#4d7c0f", "h": "#f3c69f", "H": "#c9936b"
       };
 
-      // ===== 16×16 高細緻度像素精靈圖 =====
+      // ===== 16×16 角色與道具精靈圖 =====
       const SPRITES = {
         player: [
           "......rrrr......",
@@ -475,16 +475,34 @@
         ]
       };
 
+      // 建立帶 1px 深色像素描邊的精靈圖（經典像素繪圖關鍵）
       const spriteCache = {};
       const flashCache = {};
       function getSprite(name, flash = false) {
         const cache = flash ? flashCache : spriteCache;
         if (cache[name]) return cache[name];
+
         const data = SPRITES[name];
         const c = document.createElement("canvas");
         c.width = 16;
         c.height = 16;
         const sctx = c.getContext("2d");
+
+        if (!flash) {
+          // 先繪製 1px 深色描邊
+          sctx.fillStyle = "#110d17";
+          for (let y = 0; y < 16; y++) {
+            for (let x = 0; x < 16; x++) {
+              if (!PAL[data[y][x]]) continue;
+              if (x > 0 && !PAL[data[y][x - 1]]) sctx.fillRect(x - 1, y, 1, 1);
+              if (x < 15 && !PAL[data[y][x + 1]]) sctx.fillRect(x + 1, y, 1, 1);
+              if (y > 0 && !PAL[data[y - 1][x]]) sctx.fillRect(x, y - 1, 1, 1);
+              if (y < 15 && !PAL[data[y + 1][x]]) sctx.fillRect(x, y + 1, 1, 1);
+            }
+          }
+        }
+
+        // 再繪製角色本體像素
         for (let y = 0; y < 16; y++) {
           for (let x = 0; x < 16; x++) {
             const col = PAL[data[y][x]];
@@ -497,6 +515,132 @@
         cache[name] = c;
         return c;
       }
+
+      // ===== 手繪感 16×16 像素地牢貼圖（消除方塊感）=====
+      const TILES = {};
+      function makeTile(drawFn) {
+        const c = document.createElement("canvas");
+        c.width = 16;
+        c.height = 16;
+        drawFn(c.getContext("2d"));
+        return c;
+      }
+
+      function buildTileset() {
+        // 4 種自然石板地板貼圖
+        for (let v = 0; v < 4; v++) {
+          TILES["floor_" + v] = makeTile(g => {
+            g.fillStyle = "#1f192b";
+            g.fillRect(0, 0, 16, 16);
+
+            // 柔和雜訊石紋
+            const shades = ["#251e33", "#1b1626", "#292138", "#1d1828"];
+            for (let y = 0; y < 16; y++) {
+              for (let x = 0; x < 16; x++) {
+                const n = (x * 17 + y * 31 + v * 13) % 19;
+                if (n < 4) {
+                  g.fillStyle = shades[n];
+                  g.fillRect(x, y, 1, 1);
+                }
+              }
+            }
+
+            // 不規則石板縫隙（不是生硬直線框）
+            g.fillStyle = "#14101d";
+            if (v % 2 === 0) {
+              g.fillRect(0, 7, 6, 1); g.fillRect(7, 8, 9, 1);
+              g.fillRect(6, 0, 1, 8); g.fillRect(11, 8, 1, 8);
+              g.fillStyle = "#2c243d";
+              g.fillRect(1, 1, 4, 1); g.fillRect(8, 9, 2, 1);
+            } else {
+              g.fillRect(0, 10, 10, 1); g.fillRect(10, 9, 6, 1);
+              g.fillRect(9, 0, 1, 10); g.fillRect(3, 10, 1, 6);
+              g.fillStyle = "#2c243d";
+              g.fillRect(2, 2, 3, 1); g.fillRect(11, 11, 3, 1);
+            }
+
+            // 裂紋與碎石細節
+            if (v === 2) {
+              g.fillStyle = "#120e1a";
+              g.fillRect(3, 3, 1, 2); g.fillRect(4, 4, 2, 1); g.fillRect(5, 5, 1, 1);
+              g.fillStyle = "#352b4a";
+              g.fillRect(12, 4, 2, 1); g.fillRect(13, 5, 1, 1);
+            } else if (v === 3) {
+              g.fillStyle = "#2f5742"; // 微小青苔斑點
+              g.fillRect(2, 11, 2, 1); g.fillRect(3, 12, 1, 1);
+            }
+          });
+        }
+
+        // 牆壁正面貼圖（帶自然圓角砌石、高光、陰影與青苔）
+        TILES.wall_front = makeTile(g => {
+          g.fillStyle = "#14101c";
+          g.fillRect(0, 0, 16, 16);
+
+          // 上緣石頂厚度
+          g.fillStyle = "#3c3152";
+          g.fillRect(0, 0, 16, 5);
+          g.fillStyle = "#52446e";
+          g.fillRect(0, 0, 16, 2);
+          g.fillStyle = "#6c5b8e";
+          for (let x = 1; x < 16; x += 4) g.fillRect(x, 4, 2, 1);
+
+          // 兩排自然圓角石磚
+          const drawStone = (x, y, w, h, moss = false) => {
+            g.fillStyle = "#2c233d";
+            g.fillRect(x + 1, y, w - 2, h);
+            g.fillRect(x, y + 1, w, h - 2);
+            g.fillStyle = "#413459";
+            g.fillRect(x + 1, y + 1, w - 2, 2);
+            g.fillStyle = "#564773";
+            g.fillRect(x + 1, y + 1, Math.max(1, w - 4), 1);
+            g.fillStyle = "#1d1729";
+            g.fillRect(x + 1, y + h - 1, w - 2, 1);
+            if (moss) {
+              g.fillStyle = "#366b4c";
+              g.fillRect(x + 1, y + 1, 2, 2);
+              g.fillStyle = "#4c8f68";
+              g.fillRect(x + 1, y + 1, 1, 1);
+            }
+          };
+
+          drawStone(0, 6, 8, 5, true);
+          drawStone(8, 6, 8, 5, false);
+          drawStone(0, 11, 5, 5, false);
+          drawStone(5, 11, 7, 5, false);
+          drawStone(12, 11, 4, 5, true);
+        });
+
+        // 牆壁內部暗頂貼圖（避免純色塊）
+        TILES.wall_top = makeTile(g => {
+          g.fillStyle = "#181324";
+          g.fillRect(0, 0, 16, 16);
+          g.fillStyle = "#211b30";
+          g.fillRect(1, 1, 14, 14);
+          for (let y = 2; y < 14; y += 3) {
+            for (let x = 2; x < 14; x += 4) {
+              g.fillStyle = (x + y) % 2 === 0 ? "#29223b" : "#14101d";
+              g.fillRect(x, y, 2, 1);
+            }
+          }
+        });
+
+        // 石階貼圖
+        TILES.stairs = makeTile(g => {
+          g.fillStyle = "#14101d";
+          g.fillRect(0, 0, 16, 16);
+          for (let i = 0; i < 4; i++) {
+            const y = 2 + i * 3;
+            g.fillStyle = "#f7c948";
+            g.fillRect(2 + i, y, 12 - i * 2, 2);
+            g.fillStyle = "#fff0b3";
+            g.fillRect(2 + i, y, 12 - i * 2, 1);
+            g.fillStyle = "#b88412";
+            g.fillRect(2 + i, y + 2, 12 - i * 2, 1);
+          }
+        });
+      }
+      buildTileset();
 
       // ===== DOM =====
       const uiFloor = document.getElementById("ui-floor");
@@ -539,6 +683,7 @@
       let enemies = [];
       let items = [];
       let torches = [];
+      let dustMotes = [];
       let floatTexts = [];
       let particles = [];
       let floor = 1;
@@ -603,11 +748,19 @@
           lv: 1, xp: 0, nextXp: 20,
           gold: 0
         };
+        dustMotes = Array.from({ length: 24 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          s: Math.random() * 2 + 1,
+          vy: -0.15 - Math.random() * 0.25,
+          vx: (Math.random() - 0.5) * 0.2,
+          a: Math.random() * 0.4 + 0.1
+        }));
         generateFloor();
         gameState = "playing";
         overlayStart.classList.add("hidden");
         overlayOver.classList.add("hidden");
-        addLog("火把微光中，你踏入了深淵地牢第 1 層…", "log-gold");
+        addLog("火光搖曳，你踏入了深淵地牢第 1 層…", "log-gold");
         updateUI();
       }
 
@@ -623,7 +776,7 @@
         particles = [];
 
         const rooms = [];
-        for (let i = 0; i < 45 && rooms.length < 9; i++) {
+        for (let i = 0; i < 45 && rooms.length < 8; i++) {
           const w = randInt(4, 7);
           const h = randInt(4, 6);
           const x = randInt(1, MAP_W - w - 2);
@@ -639,10 +792,9 @@
           rooms.push(r);
         }
 
-        // 在牆壁正面隨機放置壁掛火把
         for (let y = 1; y < MAP_H - 1; y++) {
           for (let x = 1; x < MAP_W - 1; x++) {
-            if (map[y][x] === TILE_WALL && map[y + 1][x] === TILE_FLOOR && Math.random() < 0.16) {
+            if (map[y][x] === TILE_WALL && map[y + 1][x] === TILE_FLOOR && Math.random() < 0.17) {
               torches.push({ x, y, phase: Math.random() * Math.PI * 2 });
             }
           }
@@ -886,119 +1038,35 @@
         uiGold.textContent = player.gold;
       }
 
-      // ===== 2.5D 立體地牢建築與光影繪製 =====
-      function drawWall(px, py, x, y, isVis) {
-        const southIsFloor = y + 1 < MAP_H && map[y + 1][x] !== TILE_WALL;
-
-        // 頂部石塊面
-        ctx.fillStyle = isVis ? "#2d253d" : "#14101c";
-        ctx.fillRect(px, py, TILE, TILE);
-
-        if (southIsFloor) {
-          // 2.5D 正面砌石牆（下方 58% 顯示立體磚面）
-          const topH = Math.floor(TILE * 0.42);
-          ctx.fillStyle = isVis ? "#3e3354" : "#1c1726";
-          ctx.fillRect(px, py, TILE, topH);
-
-          // 頂面高光邊縁
-          ctx.fillStyle = isVis ? "#584975" : "#272136";
-          ctx.fillRect(px, py + topH - 2, TILE, 2);
-
-          // 正面牆身
-          const frontY = py + topH;
-          const frontH = TILE - topH;
-          ctx.fillStyle = isVis ? "#261f33" : "#120f1a";
-          ctx.fillRect(px, frontY, TILE, frontH);
-
-          // 磚塊縫隙
-          ctx.fillStyle = isVis ? "#493e61" : "#1f192b";
-          const pad = Math.max(1, Math.floor(TILE / 16));
-          const brickH = Math.floor((frontH - pad * 3) / 2);
-          ctx.fillRect(px + pad, frontY + pad, Math.floor(TILE * 0.46), brickH);
-          ctx.fillRect(px + Math.floor(TILE * 0.52), frontY + pad, Math.floor(TILE * 0.44), brickH);
-          ctx.fillRect(px + Math.floor(TILE * 0.25), frontY + pad * 2 + brickH, Math.floor(TILE * 0.5), brickH);
-
-          // 隨機青苔細節
-          if (isVis && (x * 7 + y * 13) % 5 === 0) {
-            ctx.fillStyle = "#2d5a3c";
-            ctx.fillRect(px + pad * 2, frontY + pad, Math.max(2, Math.floor(TILE * 0.14)), Math.max(2, Math.floor(TILE * 0.12)));
-          }
-        } else {
-          // 內部牆體頂部暗面
-          ctx.fillStyle = isVis ? "#201a2c" : "#0e0b14";
-          ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
-        }
-      }
-
-      function drawFloor(px, py, x, y, isVis) {
-        const checker = (x + y) % 2 === 0;
-        ctx.fillStyle = isVis ? (checker ? "#1a1524" : "#171320") : "#0c0912";
-        ctx.fillRect(px, py, TILE, TILE);
-
-        if (isVis) {
-          // 細微石板邊框
-          ctx.fillStyle = "#241e32";
-          ctx.fillRect(px, py, TILE, 1);
-          ctx.fillRect(px, py, 1, TILE);
-
-          // 隨機地磚裂紋與小碎石
-          const hash = (x * 19 + y * 37) % 11;
-          if (hash === 0) {
-            ctx.fillStyle = "#2f2740";
-            ctx.fillRect(px + Math.floor(TILE * 0.25), py + Math.floor(TILE * 0.3), 3, 2);
-            ctx.fillRect(px + Math.floor(TILE * 0.32), py + Math.floor(TILE * 0.36), 2, 2);
-          } else if (hash === 4) {
-            ctx.fillStyle = "#120e1a";
-            ctx.fillRect(px + Math.floor(TILE * 0.6), py + Math.floor(TILE * 0.5), Math.floor(TILE * 0.22), 1);
-            ctx.fillRect(px + Math.floor(TILE * 0.72), py + Math.floor(TILE * 0.5), 1, Math.floor(TILE * 0.18));
-          }
-        }
-      }
-
-      function drawStairs(px, py, isVis) {
-        ctx.fillStyle = isVis ? "#1a1524" : "#0c0912";
-        ctx.fillRect(px, py, TILE, TILE);
-
-        const pulse = isVis ? Math.sin(animClock * 4) * 0.12 + 0.88 : 0.4;
-        const step = Math.floor(TILE / 4);
-        ctx.globalAlpha = pulse;
-        for (let i = 0; i < 4; i++) {
-          ctx.fillStyle = isVis ? (i % 2 === 0 ? "#f7c948" : "#c9971a") : "#5c4610";
-          ctx.fillRect(px + i * 2 + 1, py + i * step + 1, TILE - i * 2 - 2, step - 2);
-        }
-        ctx.globalAlpha = 1;
-      }
-
       function drawShadow(cx, cy, w) {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.44)";
         ctx.beginPath();
-        ctx.ellipse(cx, cy, w, Math.max(2, w * 0.35), 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy, w, Math.max(2, w * 0.34), 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
       function drawTorch(t) {
         if (!visible[t.y][t.x]) return;
         const tx = offsetX + t.x * TILE + TILE / 2;
-        const ty = offsetY + t.y * TILE + Math.floor(TILE * 0.58);
-        const flicker = Math.sin(animClock * 11 + t.phase) * 0.18 + 0.82;
+        const ty = offsetY + t.y * TILE + Math.floor(TILE * 0.56);
+        const flicker = Math.sin(animClock * 11 + t.phase) * 0.16 + 0.84;
 
-        // 暖色光暈
-        const grad = ctx.createRadialGradient(tx, ty, 2, tx, ty, TILE * 2.2 * flicker);
-        grad.addColorStop(0, "rgba(255, 175, 64, 0.28)");
-        grad.addColorStop(0.5, "rgba(255, 120, 30, 0.08)");
+        const grad = ctx.createRadialGradient(tx, ty, 2, tx, ty, TILE * 2.3 * flicker);
+        grad.addColorStop(0, "rgba(255, 178, 68, 0.3)");
+        grad.addColorStop(0.5, "rgba(255, 118, 28, 0.09)");
         grad.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = grad;
-        ctx.fillRect(tx - TILE * 2.4, ty - TILE * 2.4, TILE * 4.8, TILE * 4.8);
+        ctx.fillRect(tx - TILE * 2.5, ty - TILE * 2.5, TILE * 5, TILE * 5);
 
-        // 火把木柄與跳動火焰
         ctx.fillStyle = "#5c3a21";
-        ctx.fillRect(tx - 2, ty, 4, Math.max(5, Math.floor(TILE * 0.26)));
+        ctx.fillRect(tx - 2, ty, 4, Math.max(5, Math.floor(TILE * 0.25)));
         ctx.fillStyle = "#ff7b00";
         ctx.fillRect(tx - 3, ty - 4, 6, 5);
         ctx.fillStyle = "#ffe066";
         ctx.fillRect(tx - 1, ty - 3 - Math.round(flicker * 2), 3, 4);
       }
 
+      // ===== 渲染 =====
       function render(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
@@ -1012,7 +1080,7 @@
           if (shakeTime <= 0) shakeMag = 0;
         }
 
-        ctx.fillStyle = "#08060c";
+        ctx.fillStyle = "#0b0910";
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
         if (!explored || explored.length === 0) {
@@ -1033,7 +1101,7 @@
         player.lungeY *= lungeDecay;
         if (player.flash > 0) player.flash -= dt;
 
-        // 1. 地圖磚塊
+        // 1. 繪製手繪感像素貼圖
         for (let y = 0; y < MAP_H; y++) {
           for (let x = 0; x < MAP_W; x++) {
             if (!explored[y][x]) continue;
@@ -1041,20 +1109,32 @@
             const py = offsetY + y * TILE;
             const isVis = visible[y][x];
             const tile = map[y][x];
-            if (tile === TILE_WALL) drawWall(px, py, x, y, isVis);
-            else if (tile === TILE_STAIRS) drawStairs(px, py, isVis);
-            else drawFloor(px, py, x, y, isVis);
+
+            ctx.globalAlpha = isVis ? 1 : 0.34;
+            if (tile === TILE_WALL) {
+              const southIsFloor = y + 1 < MAP_H && map[y + 1][x] !== TILE_WALL;
+              ctx.drawImage(southIsFloor ? TILES.wall_front : TILES.wall_top, px, py, TILE, TILE);
+            } else if (tile === TILE_STAIRS) {
+              ctx.drawImage(TILES["floor_" + ((x * 7 + y * 13) % 4)], px, py, TILE, TILE);
+              const pulse = isVis ? Math.sin(animClock * 4) * 0.14 + 0.86 : 0.5;
+              ctx.globalAlpha = isVis ? pulse : 0.34;
+              ctx.drawImage(TILES.stairs, px, py, TILE, TILE);
+            } else {
+              const v = (x * 7 + y * 13) % 4;
+              ctx.drawImage(TILES["floor_" + v], px, py, TILE, TILE);
+            }
+            ctx.globalAlpha = 1;
           }
         }
 
-        // 2. 壁掛火把與光暈
+        // 2. 壁掛火把與暖色光暈
         for (const t of torches) drawTorch(t);
 
-        // 3. 玩家周圍微光
+        // 3. 玩家周圍柔和提燈光暈
         const pLightX = offsetX + (player.vx + 0.5) * TILE;
         const pLightY = offsetY + (player.vy + 0.5) * TILE;
         const pGrad = ctx.createRadialGradient(pLightX, pLightY, 4, pLightX, pLightY, TILE * 3.2);
-        pGrad.addColorStop(0, "rgba(255, 232, 180, 0.14)");
+        pGrad.addColorStop(0, "rgba(255, 232, 180, 0.15)");
         pGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = pGrad;
         ctx.fillRect(pLightX - TILE * 3.4, pLightY - TILE * 3.4, TILE * 6.8, TILE * 6.8);
@@ -1134,13 +1214,24 @@
 
         ctx.restore();
 
-        // 9. 畫面邊緣暗角（Vignette）強化地牢氛圍
+        // 9. 漂浮微塵光點
+        for (const m of dustMotes) {
+          m.x += m.vx;
+          m.y += m.vy;
+          if (m.y < -10) { m.y = window.innerHeight + 10; m.x = Math.random() * window.innerWidth; }
+          if (m.x < -10) m.x = window.innerWidth + 10;
+          if (m.x > window.innerWidth + 10) m.x = -10;
+          ctx.fillStyle = `rgba(255, 232, 185, ${m.a})`;
+          ctx.fillRect(m.x, m.y, m.s, m.s);
+        }
+
+        // 10. 暗角氛圍
         const vig = ctx.createRadialGradient(
           window.innerWidth / 2, window.innerHeight / 2, Math.min(window.innerWidth, window.innerHeight) * 0.35,
           window.innerWidth / 2, window.innerHeight / 2, Math.max(window.innerWidth, window.innerHeight) * 0.72
         );
         vig.addColorStop(0, "rgba(0, 0, 0, 0)");
-        vig.addColorStop(1, "rgba(4, 3, 8, 0.58)");
+        vig.addColorStop(1, "rgba(4, 3, 8, 0.56)");
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
