@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
-  <title>深淵地牢 Abyss Dungeon (像素動畫版)</title>
+  <title>深淵地牢 Abyss Dungeon (高細緻像素版)</title>
   <style>
     :root {
-      --bg: #0c0a12;
-      --panel: rgba(20, 17, 29, 0.85);
-      --border: #4b4163;
-      --text: #f0ecf7;
-      --muted: #a69fb5;
-      --accent: #f5c542;
+      --bg: #08060c;
+      --panel: rgba(18, 14, 28, 0.86);
+      --border: #594b78;
+      --text: #f3effa;
+      --muted: #a69db8;
+      --accent: #f7c948;
       --good: #4fd18b;
     }
 
@@ -62,8 +62,8 @@
       gap: 8px;
       background: var(--panel);
       border: 2px solid var(--border);
-      padding: 7px 12px;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5);
+      padding: 7px 14px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.65);
     }
 
     .title {
@@ -82,21 +82,21 @@
     }
 
     .stat {
-      background: #120f1a;
-      border: 2px solid #2e2740;
+      background: rgba(10, 8, 16, 0.85);
+      border: 2px solid #352b4a;
       padding: 2px 8px;
     }
 
-    .stat.hp { color: #ff8f99; border-color: #6b2935; }
-    .stat.xp { color: #8ec7ff; border-color: #274f78; }
-    .stat.gold { color: var(--accent); border-color: #6b541b; }
+    .stat.hp { color: #ff8f99; border-color: #702a38; }
+    .stat.xp { color: #8ec7ff; border-color: #295280; }
+    .stat.gold { color: var(--accent); border-color: #755c1c; }
 
     .log-box {
       position: fixed;
       bottom: 10px;
       left: 10px;
       z-index: 10;
-      width: min(400px, calc(100vw - 20px));
+      width: min(410px, calc(100vw - 20px));
       max-height: 108px;
       overflow-y: auto;
       background: var(--panel);
@@ -104,7 +104,7 @@
       padding: 8px 12px;
       font-size: 0.8rem;
       line-height: 1.45;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.65);
     }
 
     .log-line { color: var(--muted); }
@@ -127,7 +127,7 @@
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: rgba(12, 10, 18, 0.9);
+      background: radial-gradient(circle at center, rgba(28, 22, 42, 0.92), rgba(8, 6, 12, 0.97));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -142,25 +142,25 @@
     .overlay h1 {
       margin: 0;
       color: var(--accent);
-      font-size: clamp(1.9rem, 4.5vw, 2.8rem);
-      letter-spacing: 4px;
-      text-shadow: 3px 3px 0 #3a2a07;
+      font-size: clamp(2rem, 4.8vw, 3rem);
+      letter-spacing: 5px;
+      text-shadow: 0 4px 0 #4d3808, 0 0 24px rgba(247, 201, 72, 0.35);
     }
 
     .overlay p {
       margin: 0;
       color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.7;
-      max-width: 460px;
+      font-size: 0.96rem;
+      line-height: 1.75;
+      max-width: 470px;
     }
 
     button {
       background: var(--accent);
-      color: #181409;
-      border: 2px solid #fff0b3;
-      box-shadow: 0 4px 0 #8a6914;
-      padding: 10px 24px;
+      color: #1a1408;
+      border: 2px solid #fff2bf;
+      box-shadow: 0 4px 0 #8c6a12;
+      padding: 11px 26px;
       font-family: inherit;
       font-weight: 700;
       font-size: 0.98rem;
@@ -168,17 +168,17 @@
     }
 
     button:hover { filter: brightness(1.08); }
-    button:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a6914; }
+    button:active { transform: translateY(2px); box-shadow: 0 2px 0 #8c6a12; }
 
     .btn-ghost {
       background: var(--panel);
       color: var(--text);
       border: 2px solid var(--border);
-      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.6);
       padding: 6px 12px;
       font-size: 0.8rem;
     }
-    .btn-ghost:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); }
+    .btn-ghost:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
 
     .controls {
       position: fixed;
@@ -251,7 +251,7 @@
     <div id="overlay-start" class="overlay">
       <h1>深淵地牢</h1>
       <p>
-        像素風隨機地牢・流暢動作動畫・回合制戰鬥<br>
+        高細緻 16×16 像素角色・立體地牢建築與火把光影<br>
         尋找發光的 <b>石階</b> 往更深層前進！<br>
         <b>WASD / 方向鍵</b> 移動與攻擊｜<b>空白鍵</b> 原地待機回血｜<b>R</b> 重開
       </p>
@@ -268,8 +268,8 @@
   <script>
     (() => {
       // ===== 遊戲常數 =====
-      const MAP_W = 33;
-      const MAP_H = 20;
+      const MAP_W = 31;
+      const MAP_H = 19;
       const FOV_RADIUS = 6;
       const TILE_WALL = 0;
       const TILE_FLOOR = 1;
@@ -278,7 +278,7 @@
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d");
 
-      let TILE = 28;
+      let TILE = 32;
       let offsetX = 0;
       let offsetY = 0;
 
@@ -291,131 +291,187 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.imageSmoothingEnabled = false;
 
-        TILE = Math.max(16, Math.floor(Math.min((w - 16) / MAP_W, (h - 16) / MAP_H)));
+        TILE = Math.max(18, Math.floor(Math.min((w - 16) / MAP_W, (h - 16) / MAP_H)));
         offsetX = Math.floor((w - MAP_W * TILE) / 2);
         offsetY = Math.floor((h - MAP_H * TILE) / 2);
       }
       window.addEventListener("resize", resizeCanvas);
       resizeCanvas();
 
-      // ===== 像素精靈圖 =====
+      // ===== 16×16 擴充調色盤 =====
       const PAL = {
         ".": null,
-        "w": "#ffffff", "k": "#14101c", "g": "#f5c542", "d": "#b8891d",
-        "r": "#e0485a", "p": "#ff8fa3", "s": "#55efc4", "t": "#1e9e7e",
-        "b": "#4da6ff", "c": "#a29bfe", "a": "#c7d3db", "m": "#6e7d87",
-        "n": "#78e08f", "o": "#3c8d40", "h": "#f3c69f", "u": "#3b6ea5",
-        "z": "#8b5a2b"
+        "w": "#ffffff", "l": "#d9e2ec", "a": "#9fb3c8", "m": "#627d98", "d": "#334e68", "k": "#14101c",
+        "g": "#f7c948", "y": "#fff0b3", "o": "#c9971a", "z": "#7a4b2a", "x": "#4d2d18",
+        "r": "#e0485a", "R": "#9e1f33", "p": "#ff9eb0",
+        "b": "#3b82f6", "B": "#1e40af", "c": "#7dd3fc", "C": "#a78bfa",
+        "s": "#34d399", "S": "#059669", "t": "#a7f3d0",
+        "n": "#84cc16", "N": "#4d7c0f", "h": "#f3c69f", "H": "#c9936b"
       };
 
+      // ===== 16×16 高細緻度像素精靈圖 =====
       const SPRITES = {
         player: [
-          "...uuuu...",
-          "..uwwwwu..",
-          "..ukhhku..",
-          "...hhhh...",
-          "..uubbuu.a",
-          ".ubbbbbu.a",
-          ".h.bbbb.ga",
-          "...b..b..m",
-          "...z..z...",
-          "..zz..zz.."
+          "......rrrr......",
+          ".....rRrrRr.....",
+          "....llllllll....",
+          "...lwwwwwwwwl...",
+          "...laakhhkaal...",
+          "...l..hhhh..l...",
+          "..BB.gBBBBg.B.w.",
+          ".bBBbBBBBBBbB.w.",
+          ".bBgBBBBBBBBgBw.",
+          ".b.ggbBBBBbgg.l.",
+          "...b.BBBBBB.g.a.",
+          "...g.dBBBBd.g...",
+          ".....dd..dd.....",
+          ".....zz..zz.....",
+          "....zzx..xzz....",
+          "................"
         ],
         slime: [
-          "..........",
-          "..........",
-          "...ssss...",
-          "..swwsss..",
-          ".swssssss.",
-          ".ssksssks.",
-          "ssssssssss",
-          "ststsststs",
-          ".tttttttt.",
-          ".........."
+          "................",
+          "................",
+          "................",
+          "......ssss......",
+          "....ssstttss....",
+          "...sstwwsssss...",
+          "..sstwsssssSss..",
+          "..sssksssksSss..",
+          ".sssssssssssSss.",
+          ".sssskssskssSss.",
+          ".ssSssssssssSSs.",
+          "..sSSssssssSSs..",
+          "...SSSSSSSSSS...",
+          "....SSSSSSSS....",
+          "................",
+          "................"
         ],
         goblin: [
-          "..o....o..",
-          "..oo..oo..",
-          "..onnnno..",
-          "..oknnko..",
-          "...nnnn...",
-          "..zzzzzz..",
-          ".n.zzzz.n.",
-          "...z..z...",
-          "...n..n...",
-          "..oo..oo.."
+          "................",
+          "..NN........NN..",
+          ".NnnN......NnnN.",
+          "..NnnNNNNNNnnN..",
+          "...nnnnnnnnnn...",
+          "...nkrnnnkrnn...",
+          "...nnNnnnnNnn...",
+          "....nnnwwnnn....",
+          "....zzzzzzzz....",
+          "..n.zxxggxxz.n..",
+          "..l.zzxxxxzz.n..",
+          "..a..zz..zz.....",
+          ".....nn..nn.....",
+          "....NNx..xNN....",
+          "................",
+          "................"
         ],
         skeleton: [
-          "...aaaa...",
-          "..aaaaaa..",
-          "..akaaak..",
-          "...a..a...",
-          "..a.aa.a..",
-          ".a.aaaa.a.",
-          "...m..m...",
-          "...a..a...",
-          "...m..m...",
-          "..aa..aa.."
+          "................",
+          ".....llllll.....",
+          "....lwwwwwwl....",
+          "...lwwlwwlwwl...",
+          "...lwkklwkklw...",
+          "...lwwwkkwwwl...",
+          "....lwlwwlwl....",
+          ".....mmmmmm.....",
+          "...l.a.aa.a.l...",
+          "..w.laaaaaal.g..",
+          "..w..m.aa.m.gGg.",
+          "..a..a.aa.a..g..",
+          ".....m....m.....",
+          ".....l....l.....",
+          "....aa....aa....",
+          "................"
         ],
         knight: [
-          "..rrrrrr..",
-          ".rrmmmmrr.",
-          "..mmggmm..",
-          "..mkmmkm..",
-          ".mmmmmmmm.",
-          "ammmggmmma",
-          "a.mmmmmm.a",
-          "...m..m...",
-          "..mm..mm..",
-          "..kk..kk.."
+          "...r...rr...r...",
+          "..rr..RRRR..rr..",
+          "..rr.mddddm.rr..",
+          "...mmllggllmm...",
+          "...mkrrkkrrkm...",
+          "...mddddddddm...",
+          "..RRmmmmmmmmRR..",
+          ".rRRmmggggmmRRr.",
+          ".wRRmmdggdmmRRr.",
+          ".w.RmmddddmmR.r.",
+          ".l..mm.dd.mm..R.",
+          ".a..dd....dd....",
+          "....mm....mm....",
+          "...ddd....ddd...",
+          "...kkk....kkk...",
+          "................"
         ],
         potion: [
-          "...mmmm...",
-          "....aa....",
-          "...a..a...",
-          "..a.pp.a..",
-          ".a.rrrr.a.",
-          ".arrrrrra.",
-          ".arrprrra.",
-          ".arrrrrra.",
-          "..aaaaaa..",
-          ".........."
+          "................",
+          "......zzzz......",
+          "......zxxz......",
+          "......llll......",
+          ".....laaaal.....",
+          "......l..l......",
+          ".....la..al.....",
+          "....l.pRRp.l....",
+          "...laRRRRRRal...",
+          "...lRRppRRRRl...",
+          "...lRRpRRRRRl...",
+          "...lRRRRRRrRl...",
+          "....lRRRRRrl....",
+          ".....llmmll.....",
+          "................",
+          "................"
         ],
         gold: [
-          "..........",
-          "....gg....",
-          "..ggddgg..",
-          ".gwwggggg.",
-          ".gwggggdg.",
-          ".ggggggdg.",
-          ".ggddddgg.",
-          "..gggggg..",
-          "..........",
-          ".........."
+          "................",
+          "......gggg......",
+          ".....gyggog.....",
+          "......oooo......",
+          ".....ggyygg.....",
+          "...gggygggggg...",
+          "..ggyyggggggog..",
+          "..ggwgggggggog..",
+          "..ggggggggogog..",
+          "...ggggggooog...",
+          "...ggooooogg....",
+          "....ggggggg.....",
+          "................",
+          "................",
+          "................",
+          "................"
         ],
         atk: [
-          ".......aa.",
-          "......awa.",
-          ".....awa..",
-          "....awa...",
-          "...awa....",
-          "..awa.....",
-          ".g.a......",
-          ".gg.......",
-          "z..g......",
-          ".........."
+          "...........ww...",
+          "..........wclw..",
+          ".........wclw...",
+          "........wclw....",
+          ".......wclw.....",
+          "......wclw......",
+          ".....wclw.......",
+          "..g.wclw........",
+          "...gglw.........",
+          "...zgg..........",
+          "..zz.g..........",
+          ".xz.............",
+          "................",
+          "................",
+          "................",
+          "................"
         ],
         def: [
-          "..cccccc..",
-          ".cwwcccc..",
-          ".cwccccmc.",
-          ".ccccccmc.",
-          ".ccccccmc.",
-          "..ccccmc..",
-          "..cccmcc..",
-          "...cccc...",
-          "....cc....",
-          ".........."
+          "................",
+          "...CCCllllCCC...",
+          "..CwwwCllCwwwC..",
+          "..CwCCCCCCCmmC..",
+          "..CCCCCCCCmmmC..",
+          "..CCllCCCCmmmC..",
+          "..CClCCggCmmmC..",
+          "...CCCCCCCCmm...",
+          "...CCgCCCCmmC...",
+          "....CCCCmmmC....",
+          ".....CCmmmC.....",
+          "......CmmC......",
+          ".......CC.......",
+          "................",
+          "................",
+          "................"
         ]
       };
 
@@ -426,11 +482,11 @@
         if (cache[name]) return cache[name];
         const data = SPRITES[name];
         const c = document.createElement("canvas");
-        c.width = 10;
-        c.height = 10;
+        c.width = 16;
+        c.height = 16;
         const sctx = c.getContext("2d");
-        for (let y = 0; y < 10; y++) {
-          for (let x = 0; x < 10; x++) {
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
             const col = PAL[data[y][x]];
             if (col) {
               sctx.fillStyle = flash ? "#ffffff" : col;
@@ -482,6 +538,7 @@
       let explored = [];
       let enemies = [];
       let items = [];
+      let torches = [];
       let floatTexts = [];
       let particles = [];
       let floor = 1;
@@ -493,10 +550,8 @@
       let animClock = 0;
 
       let player = {
-        x: 1, y: 1,
-        vx: 1, vy: 1, // 視覺平滑座標
-        lungeX: 0, lungeY: 0,
-        flash: 0,
+        x: 1, y: 1, vx: 1, vy: 1,
+        lungeX: 0, lungeY: 0, flash: 0,
         hp: 30, maxHp: 30,
         atk: 6, def: 2,
         lv: 1, xp: 0, nextXp: 20,
@@ -522,14 +577,11 @@
           const angle = Math.random() * Math.PI * 2;
           const speed = 0.04 + Math.random() * 0.09;
           particles.push({
-            x: gx + 0.5,
-            y: gy + 0.5,
+            x: gx + 0.5, y: gy + 0.5,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed - 0.03,
-            color,
-            size: Math.random() < 0.5 ? 2 : 3,
-            life: 18 + randInt(0, 10),
-            maxLife: 28
+            color, size: Math.random() < 0.5 ? 2 : 3,
+            life: 18 + randInt(0, 10), maxLife: 28
           });
         }
       }
@@ -555,7 +607,7 @@
         gameState = "playing";
         overlayStart.classList.add("hidden");
         overlayOver.classList.add("hidden");
-        addLog("你踏入了像素深淵地牢第 1 層…", "log-gold");
+        addLog("火把微光中，你踏入了深淵地牢第 1 層…", "log-gold");
         updateUI();
       }
 
@@ -566,12 +618,13 @@
         explored = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(false));
         enemies = [];
         items = [];
+        torches = [];
         floatTexts = [];
         particles = [];
 
         const rooms = [];
         for (let i = 0; i < 45 && rooms.length < 9; i++) {
-          const w = randInt(4, 8);
+          const w = randInt(4, 7);
           const h = randInt(4, 6);
           const x = randInt(1, MAP_W - w - 2);
           const y = randInt(1, MAP_H - h - 2);
@@ -584,6 +637,15 @@
           }
           if (rooms.length > 0) carveCorridor(rooms[rooms.length - 1].cx, rooms[rooms.length - 1].cy, r.cx, r.cy);
           rooms.push(r);
+        }
+
+        // 在牆壁正面隨機放置壁掛火把
+        for (let y = 1; y < MAP_H - 1; y++) {
+          for (let x = 1; x < MAP_W - 1; x++) {
+            if (map[y][x] === TILE_WALL && map[y + 1][x] === TILE_FLOOR && Math.random() < 0.16) {
+              torches.push({ x, y, phase: Math.random() * Math.PI * 2 });
+            }
+          }
         }
 
         player.x = rooms[0].cx;
@@ -610,8 +672,8 @@
               const roll = Math.random();
               if (roll < 0.45) items.push({ x: ix, y: iy, type: "potion", name: "生命藥水" });
               else if (roll < 0.78) items.push({ x: ix, y: iy, type: "gold", name: "金幣袋", val: randInt(8, 18) + floor * 4 });
-              else if (roll < 0.9) items.push({ x: ix, y: iy, type: "atk", name: "鐵劍碎片" });
-              else items.push({ x: ix, y: iy, type: "def", name: "秘銀盾片" });
+              else if (roll < 0.9) items.push({ x: ix, y: iy, type: "atk", name: "附魔長劍" });
+              else items.push({ x: ix, y: iy, type: "def", name: "秘銀聖盾" });
             }
           }
         }
@@ -632,9 +694,9 @@
 
       function spawnEnemy(x, y) {
         const types = [
-          { name: "史萊姆", sprite: "slime", color: "#55efc4", hp: 10 + floor * 3, atk: 3 + floor, def: 0, xp: 8 },
-          { name: "哥布林", sprite: "goblin", color: "#78e08f", hp: 14 + floor * 4, atk: 5 + floor, def: 1, xp: 12 },
-          { name: "骷髏兵", sprite: "skeleton", color: "#c7d3db", hp: 18 + floor * 5, atk: 6 + floor, def: 2, xp: 16 }
+          { name: "史萊姆", sprite: "slime", color: "#34d399", hp: 10 + floor * 3, atk: 3 + floor, def: 0, xp: 8 },
+          { name: "哥布林", sprite: "goblin", color: "#84cc16", hp: 14 + floor * 4, atk: 5 + floor, def: 1, xp: 12 },
+          { name: "骷髏兵", sprite: "skeleton", color: "#d9e2ec", hp: 18 + floor * 5, atk: 6 + floor, def: 2, xp: 16 }
         ];
         if (floor >= 3) {
           types.push({ name: "深淵騎士", sprite: "knight", color: "#e0485a", hp: 28 + floor * 6, atk: 9 + floor, def: 3, xp: 26 });
@@ -679,15 +741,13 @@
         const nx = player.x + dx;
         const ny = player.y + dy;
         if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H || map[ny][nx] === TILE_WALL) {
-          // 撞牆微彈回饋
-          player.lungeX = dx * 0.18;
-          player.lungeY = dy * 0.18;
+          player.lungeX = dx * 0.16;
+          player.lungeY = dy * 0.16;
           return;
         }
 
         const target = enemyAt(nx, ny);
         if (target) {
-          // 攻擊突進與閃白動畫
           player.lungeX = dx * 0.48;
           player.lungeY = dy * 0.48;
           target.flash = 0.16;
@@ -725,18 +785,18 @@
             } else if (item.type === "gold") {
               player.gold += item.val;
               addLog(`拾取了 ${item.val} 金幣！`, "log-gold");
-              addFloatText(player.x, player.y, `+${item.val}G`, "#f5c542");
-              spawnParticles(player.x, player.y, "#f5c542", 10);
+              addFloatText(player.x, player.y, `+${item.val}G`, "#f7c948");
+              spawnParticles(player.x, player.y, "#f7c948", 10);
             } else if (item.type === "atk") {
               player.atk += 2;
               addLog(`獲得了${item.name}，攻擊力 +2！`, "log-gold");
-              addFloatText(player.x, player.y, "ATK+2", "#70d6ff");
-              spawnParticles(player.x, player.y, "#70d6ff", 10);
+              addFloatText(player.x, player.y, "ATK+2", "#7dd3fc");
+              spawnParticles(player.x, player.y, "#7dd3fc", 10);
             } else if (item.type === "def") {
               player.def += 1;
               addLog(`獲得了${item.name}，防禦力 +1！`, "log-gold");
-              addFloatText(player.x, player.y, "DEF+1", "#a29bfe");
-              spawnParticles(player.x, player.y, "#a29bfe", 10);
+              addFloatText(player.x, player.y, "DEF+1", "#a78bfa");
+              spawnParticles(player.x, player.y, "#a78bfa", 10);
             }
             items = items.filter(i => i !== item);
             playTone(520, 0.09, "sine", 0.05);
@@ -770,8 +830,8 @@
           player.def += 1;
           playTone(660, 0.15, "sine", 0.07);
           addLog(`🎉 升級了！現在是 LV.${player.lv}（生命全滿，ATK+2，DEF+1）`, "log-gold");
-          addFloatText(player.x, player.y, "LV UP!", "#f5c542");
-          spawnParticles(player.x, player.y, "#f5c542", 18);
+          addFloatText(player.x, player.y, "LV UP!", "#f7c948");
+          spawnParticles(player.x, player.y, "#f7c948", 18);
         }
       }
 
@@ -826,46 +886,117 @@
         uiGold.textContent = player.gold;
       }
 
-      // ===== 像素風畫面渲染與動畫更新 =====
-      function drawWall(px, py, isVis) {
-        ctx.fillStyle = isVis ? "#2b2438" : "#15121d";
+      // ===== 2.5D 立體地牢建築與光影繪製 =====
+      function drawWall(px, py, x, y, isVis) {
+        const southIsFloor = y + 1 < MAP_H && map[y + 1][x] !== TILE_WALL;
+
+        // 頂部石塊面
+        ctx.fillStyle = isVis ? "#2d253d" : "#14101c";
         ctx.fillRect(px, py, TILE, TILE);
-        ctx.fillStyle = isVis ? "#473c5c" : "#211c2d";
-        const b = Math.max(1, Math.floor(TILE / 10));
-        ctx.fillRect(px + b, py + b, TILE - b * 2, Math.floor(TILE * 0.42));
-        ctx.fillRect(px + b, py + Math.floor(TILE * 0.54), Math.floor(TILE * 0.45), Math.floor(TILE * 0.36));
-        ctx.fillRect(px + Math.floor(TILE * 0.52), py + Math.floor(TILE * 0.54), Math.floor(TILE * 0.42), Math.floor(TILE * 0.36));
-        if (isVis) {
-          ctx.fillStyle = "#5c4f75";
-          ctx.fillRect(px + b, py + b, TILE - b * 2, b);
+
+        if (southIsFloor) {
+          // 2.5D 正面砌石牆（下方 58% 顯示立體磚面）
+          const topH = Math.floor(TILE * 0.42);
+          ctx.fillStyle = isVis ? "#3e3354" : "#1c1726";
+          ctx.fillRect(px, py, TILE, topH);
+
+          // 頂面高光邊縁
+          ctx.fillStyle = isVis ? "#584975" : "#272136";
+          ctx.fillRect(px, py + topH - 2, TILE, 2);
+
+          // 正面牆身
+          const frontY = py + topH;
+          const frontH = TILE - topH;
+          ctx.fillStyle = isVis ? "#261f33" : "#120f1a";
+          ctx.fillRect(px, frontY, TILE, frontH);
+
+          // 磚塊縫隙
+          ctx.fillStyle = isVis ? "#493e61" : "#1f192b";
+          const pad = Math.max(1, Math.floor(TILE / 16));
+          const brickH = Math.floor((frontH - pad * 3) / 2);
+          ctx.fillRect(px + pad, frontY + pad, Math.floor(TILE * 0.46), brickH);
+          ctx.fillRect(px + Math.floor(TILE * 0.52), frontY + pad, Math.floor(TILE * 0.44), brickH);
+          ctx.fillRect(px + Math.floor(TILE * 0.25), frontY + pad * 2 + brickH, Math.floor(TILE * 0.5), brickH);
+
+          // 隨機青苔細節
+          if (isVis && (x * 7 + y * 13) % 5 === 0) {
+            ctx.fillStyle = "#2d5a3c";
+            ctx.fillRect(px + pad * 2, frontY + pad, Math.max(2, Math.floor(TILE * 0.14)), Math.max(2, Math.floor(TILE * 0.12)));
+          }
+        } else {
+          // 內部牆體頂部暗面
+          ctx.fillStyle = isVis ? "#201a2c" : "#0e0b14";
+          ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
         }
       }
 
       function drawFloor(px, py, x, y, isVis) {
-        ctx.fillStyle = isVis ? "#1a1624" : "#0e0c14";
+        const checker = (x + y) % 2 === 0;
+        ctx.fillStyle = isVis ? (checker ? "#1a1524" : "#171320") : "#0c0912";
         ctx.fillRect(px, py, TILE, TILE);
+
         if (isVis) {
-          ctx.fillStyle = "#241e31";
-          ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
-          if ((x + y * 3) % 5 === 0) {
-            ctx.fillStyle = "#312942";
-            const d = Math.max(2, Math.floor(TILE / 8));
-            ctx.fillRect(px + Math.floor(TILE * 0.3), py + Math.floor(TILE * 0.35), d, d);
+          // 細微石板邊框
+          ctx.fillStyle = "#241e32";
+          ctx.fillRect(px, py, TILE, 1);
+          ctx.fillRect(px, py, 1, TILE);
+
+          // 隨機地磚裂紋與小碎石
+          const hash = (x * 19 + y * 37) % 11;
+          if (hash === 0) {
+            ctx.fillStyle = "#2f2740";
+            ctx.fillRect(px + Math.floor(TILE * 0.25), py + Math.floor(TILE * 0.3), 3, 2);
+            ctx.fillRect(px + Math.floor(TILE * 0.32), py + Math.floor(TILE * 0.36), 2, 2);
+          } else if (hash === 4) {
+            ctx.fillStyle = "#120e1a";
+            ctx.fillRect(px + Math.floor(TILE * 0.6), py + Math.floor(TILE * 0.5), Math.floor(TILE * 0.22), 1);
+            ctx.fillRect(px + Math.floor(TILE * 0.72), py + Math.floor(TILE * 0.5), 1, Math.floor(TILE * 0.18));
           }
         }
       }
 
       function drawStairs(px, py, isVis) {
-        ctx.fillStyle = isVis ? "#1a1624" : "#0e0c14";
+        ctx.fillStyle = isVis ? "#1a1524" : "#0c0912";
         ctx.fillRect(px, py, TILE, TILE);
-        const pulse = isVis ? Math.sin(animClock * 4) * 0.15 + 0.85 : 0.4;
+
+        const pulse = isVis ? Math.sin(animClock * 4) * 0.12 + 0.88 : 0.4;
         const step = Math.floor(TILE / 4);
         ctx.globalAlpha = pulse;
         for (let i = 0; i < 4; i++) {
-          ctx.fillStyle = isVis ? (i % 2 === 0 ? "#f5c542" : "#b8891d") : "#5c4610";
-          ctx.fillRect(px + i * 2, py + i * step, TILE - i * 2, step - 1);
+          ctx.fillStyle = isVis ? (i % 2 === 0 ? "#f7c948" : "#c9971a") : "#5c4610";
+          ctx.fillRect(px + i * 2 + 1, py + i * step + 1, TILE - i * 2 - 2, step - 2);
         }
         ctx.globalAlpha = 1;
+      }
+
+      function drawShadow(cx, cy, w) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, w, Math.max(2, w * 0.35), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawTorch(t) {
+        if (!visible[t.y][t.x]) return;
+        const tx = offsetX + t.x * TILE + TILE / 2;
+        const ty = offsetY + t.y * TILE + Math.floor(TILE * 0.58);
+        const flicker = Math.sin(animClock * 11 + t.phase) * 0.18 + 0.82;
+
+        // 暖色光暈
+        const grad = ctx.createRadialGradient(tx, ty, 2, tx, ty, TILE * 2.2 * flicker);
+        grad.addColorStop(0, "rgba(255, 175, 64, 0.28)");
+        grad.addColorStop(0.5, "rgba(255, 120, 30, 0.08)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(tx - TILE * 2.4, ty - TILE * 2.4, TILE * 4.8, TILE * 4.8);
+
+        // 火把木柄與跳動火焰
+        ctx.fillStyle = "#5c3a21";
+        ctx.fillRect(tx - 2, ty, 4, Math.max(5, Math.floor(TILE * 0.26)));
+        ctx.fillStyle = "#ff7b00";
+        ctx.fillRect(tx - 3, ty - 4, 6, 5);
+        ctx.fillStyle = "#ffe066";
+        ctx.fillRect(tx - 1, ty - 3 - Math.round(flicker * 2), 3, 4);
       }
 
       function render(now) {
@@ -873,7 +1004,6 @@
         lastTime = now;
         animClock += dt;
 
-        // 畫面震動計算
         let sx = 0, sy = 0;
         if (shakeTime > 0) {
           shakeTime -= dt;
@@ -882,7 +1012,7 @@
           if (shakeTime <= 0) shakeMag = 0;
         }
 
-        ctx.fillStyle = "#0c0a12";
+        ctx.fillStyle = "#08060c";
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
         if (!explored || explored.length === 0) {
@@ -894,17 +1024,16 @@
         ctx.translate(sx, sy);
         ctx.imageSmoothingEnabled = false;
 
-        // 平滑插值係數
         const lerpSpeed = 1 - Math.exp(-18 * dt);
         const lungeDecay = Math.exp(-16 * dt);
 
-        // 更新玩家視覺座標
         player.vx += (player.x - player.vx) * lerpSpeed;
         player.vy += (player.y - player.vy) * lerpSpeed;
         player.lungeX *= lungeDecay;
         player.lungeY *= lungeDecay;
         if (player.flash > 0) player.flash -= dt;
 
+        // 1. 地圖磚塊
         for (let y = 0; y < MAP_H; y++) {
           for (let x = 0; x < MAP_W; x++) {
             if (!explored[y][x]) continue;
@@ -912,20 +1041,35 @@
             const py = offsetY + y * TILE;
             const isVis = visible[y][x];
             const tile = map[y][x];
-            if (tile === TILE_WALL) drawWall(px, py, isVis);
+            if (tile === TILE_WALL) drawWall(px, py, x, y, isVis);
             else if (tile === TILE_STAIRS) drawStairs(px, py, isVis);
             else drawFloor(px, py, x, y, isVis);
           }
         }
 
-        // 物品（輕微上下浮動）
+        // 2. 壁掛火把與光暈
+        for (const t of torches) drawTorch(t);
+
+        // 3. 玩家周圍微光
+        const pLightX = offsetX + (player.vx + 0.5) * TILE;
+        const pLightY = offsetY + (player.vy + 0.5) * TILE;
+        const pGrad = ctx.createRadialGradient(pLightX, pLightY, 4, pLightX, pLightY, TILE * 3.2);
+        pGrad.addColorStop(0, "rgba(255, 232, 180, 0.14)");
+        pGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = pGrad;
+        ctx.fillRect(pLightX - TILE * 3.4, pLightY - TILE * 3.4, TILE * 6.8, TILE * 6.8);
+
+        // 4. 物品
         for (const i of items) {
           if (!visible[i.y][i.x]) continue;
           const bob = Math.sin(animClock * 4 + i.x + i.y) * (TILE * 0.06);
-          ctx.drawImage(getSprite(i.type), offsetX + i.x * TILE, offsetY + i.y * TILE + bob, TILE, TILE);
+          const ix = offsetX + i.x * TILE;
+          const iy = offsetY + i.y * TILE;
+          drawShadow(ix + TILE / 2, iy + TILE * 0.84, TILE * 0.25);
+          ctx.drawImage(getSprite(i.type), ix, iy + bob, TILE, TILE);
         }
 
-        // 敵人平滑移動、攻擊突進、呼吸動畫與閃白
+        // 5. 敵人
         for (const e of enemies) {
           e.vx += (e.x - e.vx) * lerpSpeed;
           e.vy += (e.y - e.vy) * lerpSpeed;
@@ -939,27 +1083,30 @@
           const ex = offsetX + (e.vx + e.lungeX) * TILE;
           const ey = offsetY + (e.vy + e.lungeY) * TILE - hop + breathe;
 
+          drawShadow(ex + TILE / 2, offsetY + e.vy * TILE + TILE * 0.86, TILE * 0.28);
           ctx.drawImage(getSprite(e.sprite, e.flash > 0), ex, ey, TILE, TILE);
+
           const ratio = Math.max(0, e.hp / e.maxHp);
-          ctx.fillStyle = "#2e1217";
-          ctx.fillRect(ex + 2, ey - 4, TILE - 4, 3);
+          ctx.fillStyle = "#2b0f14";
+          ctx.fillRect(ex + 3, ey - 4, TILE - 6, 3);
           ctx.fillStyle = "#ff4d6d";
-          ctx.fillRect(ex + 2, ey - 4, Math.ceil((TILE - 4) * ratio), 3);
+          ctx.fillRect(ex + 3, ey - 4, Math.ceil((TILE - 6) * ratio), 3);
         }
 
-        // 玩家平滑移動、彈跳、呼吸與閃白
+        // 6. 玩家
         const pHop = Math.abs(Math.sin(Math.hypot(player.x - player.vx, player.y - player.vy) * Math.PI)) * (TILE * 0.18);
         const pBreathe = Math.sin(animClock * 4) * (TILE * 0.03);
         const px = offsetX + (player.vx + player.lungeX) * TILE;
         const py = offsetY + (player.vy + player.lungeY) * TILE - pHop + pBreathe;
+        drawShadow(px + TILE / 2, offsetY + player.vy * TILE + TILE * 0.86, TILE * 0.3);
         ctx.drawImage(getSprite("player", player.flash > 0), px, py, TILE, TILE);
 
-        // 粒子特效
+        // 7. 粒子特效
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.008; // 微小重力
+          p.vy += 0.008;
           p.life--;
           ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
           ctx.fillStyle = p.color;
@@ -968,8 +1115,8 @@
           if (p.life <= 0) particles.splice(i, 1);
         }
 
-        // 漂浮傷害數字
-        ctx.font = `bold ${Math.max(11, Math.floor(TILE * 0.5))}px 'Courier New', monospace`;
+        // 8. 漂浮傷害數字
+        ctx.font = `bold ${Math.max(11, Math.floor(TILE * 0.48))}px 'Courier New', monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         for (let i = floatTexts.length - 1; i >= 0; i--) {
@@ -986,6 +1133,17 @@
         }
 
         ctx.restore();
+
+        // 9. 畫面邊緣暗角（Vignette）強化地牢氛圍
+        const vig = ctx.createRadialGradient(
+          window.innerWidth / 2, window.innerHeight / 2, Math.min(window.innerWidth, window.innerHeight) * 0.35,
+          window.innerWidth / 2, window.innerHeight / 2, Math.max(window.innerWidth, window.innerHeight) * 0.72
+        );
+        vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+        vig.addColorStop(1, "rgba(4, 3, 8, 0.58)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
         requestAnimationFrame(render);
       }
 
