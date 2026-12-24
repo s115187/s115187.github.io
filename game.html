@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
-  <title>深淵地牢 Abyss Dungeon (跑步動畫版)</title>
+  <title>深淵地牢 Abyss Dungeon (無縫背景版)</title>
   <style>
     :root {
       --bg: #0b0910;
@@ -252,7 +252,7 @@
     <div id="overlay-start" class="overlay">
       <h1>深淵地牢</h1>
       <p>
-        手繪像素貼圖・<b>多幀跑步動畫與即時連續動作</b><br>
+        <b>無縫連續手繪像素地牢</b>・3 幀跑步動畫・即時動作<br>
         <b>WASD / 方向鍵</b> 8 方向自由奔跑（撞牆會順邊滑行）<br>
         <b>空白鍵 / 滑鼠左鍵</b> 揮劍斬擊｜<b>R</b> 重開
       </p>
@@ -271,6 +271,7 @@
       // ===== 遊戲常數 =====
       const MAP_W = 29;
       const MAP_H = 18;
+      const PX_PER_TILE = 16; // 無縫離屏地圖畫布解析度
       const FOV_RADIUS = 6.5;
       const TILE_WALL = 0;
       const TILE_FLOOR = 1;
@@ -278,6 +279,12 @@
 
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d");
+
+      // 無縫地牢離屏畫布（一次畫完一整層，完全沒有格子接縫）
+      const mapCanvas = document.createElement("canvas");
+      mapCanvas.width = MAP_W * PX_PER_TILE;
+      mapCanvas.height = MAP_H * PX_PER_TILE;
+      const mapCtx = mapCanvas.getContext("2d");
 
       let TILE = 34;
       let offsetX = 0;
@@ -310,7 +317,7 @@
         "n": "#84cc16", "N": "#4d7c0f", "h": "#f3c69f", "H": "#c9936b"
       };
 
-      // ===== 16×16 角色與道具精靈圖（含主角 3 幀跑步動畫） =====
+      // ===== 16×16 角色與道具精靈圖 =====
       const SPRITES = {
         player_idle: [
           "......rrrr......",
@@ -550,118 +557,6 @@
         return c;
       }
 
-      // ===== 手繪感 16×16 像素地牢貼圖 =====
-      const TILES = {};
-      function makeTile(drawFn) {
-        const c = document.createElement("canvas");
-        c.width = 16;
-        c.height = 16;
-        drawFn(c.getContext("2d"));
-        return c;
-      }
-
-      function buildTileset() {
-        for (let v = 0; v < 4; v++) {
-          TILES["floor_" + v] = makeTile(g => {
-            g.fillStyle = "#1f192b";
-            g.fillRect(0, 0, 16, 16);
-            const shades = ["#251e33", "#1b1626", "#292138", "#1d1828"];
-            for (let y = 0; y < 16; y++) {
-              for (let x = 0; x < 16; x++) {
-                const n = (x * 17 + y * 31 + v * 13) % 19;
-                if (n < 4) {
-                  g.fillStyle = shades[n];
-                  g.fillRect(x, y, 1, 1);
-                }
-              }
-            }
-            g.fillStyle = "#14101d";
-            if (v % 2 === 0) {
-              g.fillRect(0, 7, 6, 1); g.fillRect(7, 8, 9, 1);
-              g.fillRect(6, 0, 1, 8); g.fillRect(11, 8, 1, 8);
-              g.fillStyle = "#2c243d";
-              g.fillRect(1, 1, 4, 1); g.fillRect(8, 9, 2, 1);
-            } else {
-              g.fillRect(0, 10, 10, 1); g.fillRect(10, 9, 6, 1);
-              g.fillRect(9, 0, 1, 10); g.fillRect(3, 10, 1, 6);
-              g.fillStyle = "#2c243d";
-              g.fillRect(2, 2, 3, 1); g.fillRect(11, 11, 3, 1);
-            }
-            if (v === 2) {
-              g.fillStyle = "#120e1a";
-              g.fillRect(3, 3, 1, 2); g.fillRect(4, 4, 2, 1); g.fillRect(5, 5, 1, 1);
-              g.fillStyle = "#352b4a";
-              g.fillRect(12, 4, 2, 1); g.fillRect(13, 5, 1, 1);
-            } else if (v === 3) {
-              g.fillStyle = "#2f5742";
-              g.fillRect(2, 11, 2, 1); g.fillRect(3, 12, 1, 1);
-            }
-          });
-        }
-
-        TILES.wall_front = makeTile(g => {
-          g.fillStyle = "#14101c";
-          g.fillRect(0, 0, 16, 16);
-          g.fillStyle = "#3c3152";
-          g.fillRect(0, 0, 16, 5);
-          g.fillStyle = "#52446e";
-          g.fillRect(0, 0, 16, 2);
-          g.fillStyle = "#6c5b8e";
-          for (let x = 1; x < 16; x += 4) g.fillRect(x, 4, 2, 1);
-
-          const drawStone = (x, y, w, h, moss = false) => {
-            g.fillStyle = "#2c233d";
-            g.fillRect(x + 1, y, w - 2, h);
-            g.fillRect(x, y + 1, w, h - 2);
-            g.fillStyle = "#413459";
-            g.fillRect(x + 1, y + 1, w - 2, 2);
-            g.fillStyle = "#564773";
-            g.fillRect(x + 1, y + 1, Math.max(1, w - 4), 1);
-            g.fillStyle = "#1d1729";
-            g.fillRect(x + 1, y + h - 1, w - 2, 1);
-            if (moss) {
-              g.fillStyle = "#366b4c";
-              g.fillRect(x + 1, y + 1, 2, 2);
-              g.fillStyle = "#4c8f68";
-              g.fillRect(x + 1, y + 1, 1, 1);
-            }
-          };
-          drawStone(0, 6, 8, 5, true);
-          drawStone(8, 6, 8, 5, false);
-          drawStone(0, 11, 5, 5, false);
-          drawStone(5, 11, 7, 5, false);
-          drawStone(12, 11, 4, 5, true);
-        });
-
-        TILES.wall_top = makeTile(g => {
-          g.fillStyle = "#181324";
-          g.fillRect(0, 0, 16, 16);
-          g.fillStyle = "#211b30";
-          g.fillRect(1, 1, 14, 14);
-          for (let y = 2; y < 14; y += 3) {
-            for (let x = 2; x < 14; x += 4) {
-              g.fillStyle = (x + y) % 2 === 0 ? "#29223b" : "#14101d";
-              g.fillRect(x, y, 2, 1);
-            }
-          }
-        });
-
-        TILES.stairs = makeTile(g => {
-          g.fillStyle = "#14101d";
-          g.fillRect(0, 0, 16, 16);
-          for (let i = 0; i < 4; i++) {
-            const y = 2 + i * 3;
-            g.fillStyle = "#f7c948";
-            g.fillRect(2 + i, y, 12 - i * 2, 2);
-            g.fillStyle = "#fff0b3";
-            g.fillRect(2 + i, y, 12 - i * 2, 1);
-            g.fillStyle = "#b88412";
-            g.fillRect(2 + i, y + 2, 12 - i * 2, 1);
-          }
-        });
-      }
-      buildTileset();
-
       // ===== DOM =====
       const uiFloor = document.getElementById("ui-floor");
       const uiHp = document.getElementById("ui-hp");
@@ -714,6 +609,7 @@
       let shakeMag = 0;
       let lastTime = performance.now();
       let animClock = 0;
+      let stairsPos = { x: 0, y: 0 };
 
       const heldKeys = new Set();
       let touchDir = null;
@@ -736,6 +632,131 @@
       };
 
       const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+      // ===== 繪製無縫連續的手繪像素地牢（徹底消除一格一格） =====
+      function bakeSeamlessMap() {
+        const W = mapCanvas.width;
+        const H = mapCanvas.height;
+        const g = mapCtx;
+
+        // 底色（深邃岩穴暗色）
+        g.fillStyle = "#120e1a";
+        g.fillRect(0, 0, W, H);
+
+        // 1. 先鋪滿整片連續的地板岩層底色
+        for (let ty = 0; ty < MAP_H; ty++) {
+          for (let tx = 0; tx < MAP_W; tx++) {
+            if (map[ty][tx] !== TILE_WALL) {
+              g.fillStyle = "#221b2f";
+              g.fillRect(tx * PX_PER_TILE, ty * PX_PER_TILE, PX_PER_TILE, PX_PER_TILE);
+            }
+          }
+        }
+
+        // 2. 在連續的地板上隨機灑落「不對齊格子」的自然石板、色彩斑塊、裂紋與苔蘚
+        const floorCount = MAP_W * MAP_H * 6;
+        for (let i = 0; i < floorCount; i++) {
+          const x = randInt(0, W - 10);
+          const y = randInt(0, H - 8);
+          const tx = Math.floor(x / PX_PER_TILE);
+          const ty = Math.floor(y / PX_PER_TILE);
+          if (!map[ty] || map[ty][tx] === TILE_WALL) continue;
+
+          const r = Math.random();
+          if (r < 0.35) {
+            // 柔和的大片石紋明暗斑塊
+            g.fillStyle = Math.random() < 0.5 ? "rgba(48, 38, 66, 0.45)" : "rgba(20, 16, 28, 0.42)";
+            g.fillRect(x, y, randInt(4, 14), randInt(3, 9));
+          } else if (r < 0.55) {
+            // 不對齊格線的手繪小石板
+            const sw = randInt(6, 12);
+            const sh = randInt(4, 7);
+            g.fillStyle = "#2a223b";
+            g.fillRect(x + 1, y, sw - 2, sh);
+            g.fillRect(x, y + 1, sw, sh - 2);
+            g.fillStyle = "#362b4a";
+            g.fillRect(x + 1, y + 1, sw - 3, 1);
+            g.fillStyle = "#181322";
+            g.fillRect(x + 1, y + sh - 1, sw - 2, 1);
+          } else if (r < 0.72) {
+            // 細小碎石顆粒
+            g.fillStyle = Math.random() < 0.5 ? "#3d3254" : "#15111f";
+            g.fillRect(x, y, randInt(1, 2), randInt(1, 2));
+          } else if (r < 0.8) {
+            // 偶爾出現的微小苔蘚點綴
+            g.fillStyle = "#2d5940";
+            g.fillRect(x, y, randInt(2, 4), randInt(1, 3));
+            g.fillStyle = "#3e7857";
+            g.fillRect(x, y, 1, 1);
+          }
+        }
+
+        // 3. 繪製無縫的牆壁岩層與與地板交界處的厚度／陰影
+        for (let ty = 0; ty < MAP_H; ty++) {
+          for (let tx = 0; tx < MAP_W; tx++) {
+            if (map[ty][tx] !== TILE_WALL) continue;
+            const px = tx * PX_PER_TILE;
+            const py = ty * PX_PER_TILE;
+            const southFloor = ty + 1 < MAP_H && map[ty + 1][tx] !== TILE_WALL;
+            const northFloor = ty - 1 >= 0 && map[ty - 1][tx] !== TILE_WALL;
+            const westFloor = tx - 1 >= 0 && map[ty][tx - 1] !== TILE_WALL;
+            const eastFloor = tx + 1 < MAP_W && map[ty][tx + 1] !== TILE_WALL;
+
+            // 牆頂連續暗岩底色
+            g.fillStyle = "#171221";
+            g.fillRect(px, py, PX_PER_TILE, PX_PER_TILE);
+
+            // 自然起伏的岩紋（不留格子邊界）
+            for (let k = 0; k < 4; k++) {
+              g.fillStyle = k % 2 === 0 ? "#1e182b" : "#120e1a";
+              g.fillRect(px + randInt(0, 12), py + randInt(0, 12), randInt(2, 6), randInt(2, 5));
+            }
+
+            // 如果牆壁南邊是地板，畫出立體的石牆正面與地面柔和陰影
+            if (southFloor) {
+              g.fillStyle = "#483a61";
+              g.fillRect(px, py, PX_PER_TILE, 4);
+              g.fillStyle = "#614f80";
+              g.fillRect(px, py, PX_PER_TILE, 2);
+
+              // 不規則石牆立面
+              g.fillStyle = "#2f2642";
+              g.fillRect(px, py + 4, PX_PER_TILE, 12);
+              for (let bx = 0; bx < 16; bx += 5) {
+                const off = (tx + bx) % 3;
+                g.fillStyle = "#42355c";
+                g.fillRect(px + bx + 1, py + 5 + off, 4, 4);
+                g.fillStyle = "#20192e";
+                g.fillRect(px + bx, py + 9 + off, 5, 1);
+              }
+              if (Math.random() < 0.35) {
+                g.fillStyle = "#346648";
+                g.fillRect(px + randInt(2, 10), py + 4, randInt(2, 4), randInt(2, 5));
+              }
+
+              // 地板上的牆壁陰影
+              g.fillStyle = "rgba(6, 4, 12, 0.55)";
+              g.fillRect(px, py + PX_PER_TILE, PX_PER_TILE, 5);
+              g.fillStyle = "rgba(6, 4, 12, 0.25)";
+              g.fillRect(px, py + PX_PER_TILE + 5, PX_PER_TILE, 4);
+            }
+
+            // 邊緣柔和岩邊高光，消除生硬直角感
+            if (northFloor) {
+              g.fillStyle = "#3a2f52";
+              g.fillRect(px, py, PX_PER_TILE, 2);
+            }
+            if (westFloor) {
+              g.fillStyle = "#332947";
+              g.fillRect(px, py, 2, PX_PER_TILE);
+            }
+            if (eastFloor) {
+              g.fillStyle = "#332947";
+              g.fillRect(px + PX_PER_TILE - 2, py, 2, PX_PER_TILE);
+            }
+          }
+        }
+      }
 
       function addLog(text, cls = "") {
         const div = document.createElement("div");
@@ -847,6 +868,7 @@
 
         const last = rooms[rooms.length - 1];
         map[last.cy][last.cx] = TILE_STAIRS;
+        stairsPos = { x: last.cx + 0.5, y: last.cy + 0.5 };
 
         for (let i = 1; i < rooms.length; i++) {
           const r = rooms[i];
@@ -854,13 +876,13 @@
           for (let e = 0; e < count; e++) {
             const ex = randInt(r.x, r.x + r.w - 1) + 0.5;
             const ey = randInt(r.y, r.y + r.h - 1) + 0.5;
-            if (Math.hypot(ex - (last.cx + 0.5), ey - (last.cy + 0.5)) < 1) continue;
+            if (Math.hypot(ex - stairsPos.x, ey - stairsPos.y) < 1) continue;
             spawnEnemy(ex, ey);
           }
           if (Math.random() < 0.72) {
             const ix = randInt(r.x, r.x + r.w - 1) + 0.5;
             const iy = randInt(r.y, r.y + r.h - 1) + 0.5;
-            if (Math.hypot(ix - (last.cx + 0.5), iy - (last.cy + 0.5)) > 1) {
+            if (Math.hypot(ix - stairsPos.x, iy - stairsPos.y) > 1) {
               const roll = Math.random();
               if (roll < 0.45) items.push({ x: ix, y: iy, type: "potion", name: "生命藥水" });
               else if (roll < 0.78) items.push({ x: ix, y: iy, type: "gold", name: "金幣袋", val: randInt(8, 18) + floor * 4 });
@@ -869,6 +891,8 @@
             }
           }
         }
+
+        bakeSeamlessMap();
         computeFOV();
       }
 
@@ -1147,18 +1171,38 @@
         ctx.fill();
       }
 
+      function drawStairsPortal() {
+        const sx = offsetX + stairsPos.x * TILE;
+        const sy = offsetY + stairsPos.y * TILE;
+        const pulse = Math.sin(animClock * 4) * 0.18 + 0.82;
+        const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, TILE * 0.9 * pulse);
+        g.addColorStop(0, "rgba(247, 201, 72, 0.55)");
+        g.addColorStop(1, "rgba(247, 201, 72, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(sx - TILE, sy - TILE, TILE * 2, TILE * 2);
+
+        const s = TILE * 0.72;
+        ctx.fillStyle = "#120e1a";
+        ctx.fillRect(sx - s / 2, sy - s / 2, s, s);
+        for (let i = 0; i < 4; i++) {
+          const w = s * (1 - i * 0.2);
+          ctx.fillStyle = i % 2 === 0 ? "#f7c948" : "#c9971a";
+          ctx.fillRect(sx - w / 2, sy - s / 2 + i * (s * 0.22), w, Math.max(2, s * 0.16));
+        }
+      }
+
       function drawTorch(t) {
         if (!visible[t.y][t.x]) return;
         const tx = offsetX + t.x * TILE + TILE / 2;
         const ty = offsetY + t.y * TILE + Math.floor(TILE * 0.56);
         const flicker = Math.sin(animClock * 11 + t.phase) * 0.16 + 0.84;
 
-        const grad = ctx.createRadialGradient(tx, ty, 2, tx, ty, TILE * 2.3 * flicker);
-        grad.addColorStop(0, "rgba(255, 178, 68, 0.3)");
-        grad.addColorStop(0.5, "rgba(255, 118, 28, 0.09)");
+        const grad = ctx.createRadialGradient(tx, ty, 2, tx, ty, TILE * 2.5 * flicker);
+        grad.addColorStop(0, "rgba(255, 178, 68, 0.34)");
+        grad.addColorStop(0.5, "rgba(255, 118, 28, 0.1)");
         grad.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = grad;
-        ctx.fillRect(tx - TILE * 2.5, ty - TILE * 2.5, TILE * 5, TILE * 5);
+        ctx.fillRect(tx - TILE * 2.6, ty - TILE * 2.6, TILE * 5.2, TILE * 5.2);
 
         ctx.fillStyle = "#5c3a21";
         ctx.fillRect(tx - 2, ty, 4, Math.max(5, Math.floor(TILE * 0.25)));
@@ -1204,44 +1248,29 @@
         ctx.translate(sx, sy);
         ctx.imageSmoothingEnabled = false;
 
-        // 1. 地牢貼圖
-        for (let y = 0; y < MAP_H; y++) {
-          for (let x = 0; x < MAP_W; x++) {
-            if (!explored[y][x]) continue;
-            const px = offsetX + x * TILE;
-            const py = offsetY + y * TILE;
-            const isVis = visible[y][x];
-            const tile = map[y][x];
+        // 1. 一次貼上整層無縫連續的手繪像素地牢（零格子接縫）
+        ctx.drawImage(mapCanvas, offsetX, offsetY, MAP_W * TILE, MAP_H * TILE);
 
-            ctx.globalAlpha = isVis ? 1 : 0.34;
-            if (tile === TILE_WALL) {
-              const southIsFloor = y + 1 < MAP_H && map[y + 1][x] !== TILE_WALL;
-              ctx.drawImage(southIsFloor ? TILES.wall_front : TILES.wall_top, px, py, TILE, TILE);
-            } else if (tile === TILE_STAIRS) {
-              ctx.drawImage(TILES["floor_" + ((x * 7 + y * 13) % 4)], px, py, TILE, TILE);
-              const pulse = isVis ? Math.sin(animClock * 4) * 0.14 + 0.86 : 0.5;
-              ctx.globalAlpha = isVis ? pulse : 0.34;
-              ctx.drawImage(TILES.stairs, px, py, TILE, TILE);
-            } else {
-              ctx.drawImage(TILES["floor_" + ((x * 7 + y * 13) % 4)], px, py, TILE, TILE);
-            }
-            ctx.globalAlpha = 1;
-          }
-        }
+        // 2. 發光石階入口
+        drawStairsPortal();
 
-        // 2. 壁掛火把
-        for (const t of torches) drawTorch(t);
-
-        // 3. 玩家提燈光暈
+        // 3. 柔和迷霧（使用漸層而不是硬邊方塊）
         const pLightX = offsetX + player.x * TILE;
         const pLightY = offsetY + player.y * TILE;
-        const pGrad = ctx.createRadialGradient(pLightX, pLightY, 4, pLightX, pLightY, TILE * 3.2);
-        pGrad.addColorStop(0, "rgba(255, 232, 180, 0.15)");
-        pGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = pGrad;
-        ctx.fillRect(pLightX - TILE * 3.4, pLightY - TILE * 3.4, TILE * 6.8, TILE * 6.8);
+        const fogGrad = ctx.createRadialGradient(
+          pLightX, pLightY, TILE * 2.4,
+          pLightX, pLightY, TILE * (FOV_RADIUS + 1.8)
+        );
+        fogGrad.addColorStop(0, "rgba(11, 9, 16, 0)");
+        fogGrad.addColorStop(0.55, "rgba(11, 9, 16, 0.35)");
+        fogGrad.addColorStop(1, "rgba(11, 9, 16, 0.88)");
+        ctx.fillStyle = fogGrad;
+        ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
-        // 4. 物品
+        // 4. 壁掛火把與暖色光暈
+        for (const t of torches) drawTorch(t);
+
+        // 5. 物品
         for (const i of items) {
           const tx = Math.floor(i.x), ty = Math.floor(i.y);
           if (!visible[ty] || !visible[ty][tx]) continue;
@@ -1252,7 +1281,7 @@
           ctx.drawImage(getSprite(i.type), ix, iy + bob, TILE, TILE);
         }
 
-        // 5. 敵人（移動彈跳與壓扁伸展動畫）
+        // 6. 敵人
         for (const e of enemies) {
           const tx = Math.floor(e.x), ty = Math.floor(e.y);
           if (!visible[ty] || !visible[ty][tx]) continue;
@@ -1274,7 +1303,7 @@
           ctx.fillRect(cx - TILE / 2 + 3, cy - TILE / 2 - 4, Math.ceil((TILE - 6) * ratio), 3);
         }
 
-        // 6. 主角（真正 3 幀跑步動畫 + 身體前傾 + 起伏）
+        // 7. 主角（3 幀跑步動畫）
         let playerFrame = "player_idle";
         let runBob = Math.sin(animClock * 4) * (TILE * 0.025);
         let runTilt = 0;
@@ -1289,7 +1318,7 @@
         drawShadow(pcx, offsetY + (player.y + 0.36) * TILE, TILE * 0.3);
         drawAnimatedSprite(getSprite(playerFrame, player.flash > 0), pcx, pcy, TILE, player.flip, runTilt);
 
-        // 7. 揮劍半月斬擊特效
+        // 8. 揮劍半月斬擊特效
         for (let i = slashes.length - 1; i >= 0; i--) {
           const s = slashes[i];
           s.life -= dt;
@@ -1307,7 +1336,7 @@
           if (s.life <= 0) slashes.splice(i, 1);
         }
 
-        // 8. 粒子特效
+        // 9. 粒子特效
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx * dt;
@@ -1321,7 +1350,7 @@
           if (p.life <= 0) particles.splice(i, 1);
         }
 
-        // 9. 漂浮傷害數字
+        // 10. 漂浮傷害數字
         ctx.font = `bold ${Math.max(11, Math.floor(TILE * 0.48))}px 'Courier New', monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -1340,7 +1369,7 @@
 
         ctx.restore();
 
-        // 10. 漂浮微塵光點
+        // 11. 漂浮微塵光點
         for (const m of dustMotes) {
           m.x += m.vx * dt;
           m.y += m.vy * dt;
@@ -1351,7 +1380,7 @@
           ctx.fillRect(m.x, m.y, m.s, m.s);
         }
 
-        // 11. 暗角氛圍
+        // 12. 暗角氛圍
         const vig = ctx.createRadialGradient(
           window.innerWidth / 2, window.innerHeight / 2, Math.min(window.innerWidth, window.innerHeight) * 0.35,
           window.innerWidth / 2, window.innerHeight / 2, Math.max(window.innerWidth, window.innerHeight) * 0.72
