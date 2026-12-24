@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
-  <title>深淵地牢 Abyss Dungeon (自然洞窟版)</title>
+  <title>深淵地牢 Abyss Dungeon (鋸齒岩壁版)</title>
   <style>
     :root {
-      --bg: #0b0910;
+      --bg: #0e0a15;
       --panel: rgba(18, 14, 26, 0.88);
       --border: #635382;
       --text: #f3effa;
@@ -252,7 +252,7 @@
     <div id="overlay-start" class="overlay">
       <h1>深淵地牢</h1>
       <p>
-        <b>自然洞窟地形・無方塊背景</b>・3 幀跑步動畫<br>
+        <b>連續鋸齒岩壁・延伸至螢幕邊緣</b>・3 幀跑步動畫<br>
         <b>WASD / 方向鍵</b> 8 方向自由奔跑（撞牆會順邊滑行）<br>
         <b>空白鍵 / 滑鼠左鍵</b> 揮劍斬擊｜<b>R</b> 重開
       </p>
@@ -280,7 +280,6 @@
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d");
 
-      // 無縫自然洞窟離屏畫布
       const mapCanvas = document.createElement("canvas");
       mapCanvas.width = MAP_W * PX_PER_TILE;
       mapCanvas.height = MAP_H * PX_PER_TILE;
@@ -633,93 +632,90 @@
 
       const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
-      // 繪製圓潤有機岩塊
-      function fillBlob(g, cx, cy, rx, ry, color) {
-        g.fillStyle = color;
-        g.beginPath();
-        g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        g.fill();
+      // 確定性雜訊（用於產生連貫鋸齒岩邊）
+      function hash2D(x, y) {
+        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
       }
 
-      // ===== 繪製「無方塊感」自然洞窟背景 =====
-      function bakeOrganicCave() {
+      function sampleField(fx, fy) {
+        const x0 = Math.floor(fx);
+        const y0 = Math.floor(fy);
+        const tx = fx - x0;
+        const ty = fy - y0;
+        const v = (x, y) => {
+          if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 0;
+          return map[y][x] === TILE_WALL ? 0 : 1;
+        };
+        const a = v(x0, y0);
+        const b = v(x0 + 1, y0);
+        const c = v(x0, y0 + 1);
+        const d = v(x0 + 1, y0 + 1);
+        const top = a + (b - a) * tx;
+        const bot = c + (d - c) * tx;
+        return top + (bot - top) * ty;
+      }
+
+      // ===== 繪製「無邊界連續鋸齒岩壁」背景 =====
+      function bakeJaggedCave() {
         const W = mapCanvas.width;
         const H = mapCanvas.height;
-        const g = mapCtx;
+        const img = mapCtx.createImageData(W, H);
+        const data = img.data;
 
-        // 1. 深邃暗岩背景
-        g.fillStyle = "#110d18";
-        g.fillRect(0, 0, W, H);
+        // 2px 粗像素步進，創造自然鋸齒與復古像素感
+        for (let py = 0; py < H; py++) {
+          for (let px = 0; px < W; px++) {
+            const gx = px / PX_PER_TILE - 0.5;
+            const gy = py / PX_PER_TILE - 0.5;
 
-        // 2. 用重疊圓形挖出有機平滑的洞窟地面（完全沒有直角方塊）
-        for (let ty = 0; ty < MAP_H; ty++) {
-          for (let tx = 0; tx < MAP_W; tx++) {
-            if (map[ty][tx] !== TILE_WALL) {
-              const cx = (tx + 0.5) * PX_PER_TILE;
-              const cy = (ty + 0.5) * PX_PER_TILE;
-              fillBlob(g, cx, cy, PX_PER_TILE * 0.78, PX_PER_TILE * 0.72, "#241d33");
-            }
-          }
-        }
+            // 鋸齒雜訊擾動（不使用任何圓形或方塊邊框）
+            const qx = Math.floor(px / 2);
+            const qy = Math.floor(py / 2);
+            const n1 = (hash2D(qx, qy) - 0.5) * 0.24;
+            const n2 = (hash2D(Math.floor(px / 5), Math.floor(py / 5)) - 0.5) * 0.32;
+            const f = sampleField(gx, gy) + n1 + n2;
 
-        // 3. 在洞窟地面上鋪設柔和的岩層明暗斑塊、圓石與苔蘚
-        for (let ty = 0; ty < MAP_H; ty++) {
-          for (let tx = 0; tx < MAP_W; tx++) {
-            if (map[ty][tx] === TILE_WALL) continue;
-            const cx = (tx + 0.5) * PX_PER_TILE;
-            const cy = (ty + 0.5) * PX_PER_TILE;
-            for (let k = 0; k < 5; k++) {
-              const ox = (Math.random() - 0.5) * PX_PER_TILE * 1.1;
-              const oy = (Math.random() - 0.5) * PX_PER_TILE * 1.1;
-              const r = Math.random();
-              if (r < 0.45) {
-                fillBlob(g, cx + ox, cy + oy, randInt(3, 8), randInt(2, 6),
-                  Math.random() < 0.5 ? "rgba(50, 40, 70, 0.38)" : "rgba(18, 14, 26, 0.38)");
-              } else if (r < 0.72) {
-                fillBlob(g, cx + ox, cy + oy, randInt(2, 5), randInt(1, 3), "#2c243d");
-              } else if (r < 0.85) {
-                fillBlob(g, cx + ox, cy + oy, 1.5, 1.2, "#3e3357");
-              } else {
-                fillBlob(g, cx + ox, cy + oy, randInt(2, 4), randInt(1, 2), "rgba(52, 108, 76, 0.65)");
+            let r, g, b;
+            const fine = hash2D(px, py);
+
+            if (f > 0.52) {
+              // 地板：自然岩層底色 + 細微雜訊與零星苔蘚
+              const base = fine < 0.22 ? -6 : fine > 0.85 ? 7 : 0;
+              r = 38 + base;
+              g = 30 + base;
+              b = 54 + base;
+              if (n2 > 0.12 && fine > 0.72) {
+                // 微量深綠苔蘚
+                r = 46; g = 86; b = 64;
               }
+            } else if (f > 0.38) {
+              // 連續鋸齒岩壁邊緣（亮稜線）
+              const edge = fine > 0.65 ? 14 : 0;
+              r = 82 + edge;
+              g = 67 + edge;
+              b = 110 + edge;
+            } else if (f > 0.22) {
+              // 岩壁厚實坡面（陰影過渡）
+              const rock = fine < 0.3 ? -8 : 0;
+              r = 44 + rock;
+              g = 35 + rock;
+              b = 62 + rock;
+            } else {
+              // 牆壁後方深處：與網頁背景無縫融為一體，直接延伸到螢幕邊緣
+              r = 14;
+              g = 10;
+              b = 21;
             }
+
+            const idx = (py * W + px) * 4;
+            data[idx] = r;
+            data[idx + 1] = g;
+            data[idx + 2] = b;
+            data[idx + 3] = 255;
           }
         }
-
-        // 4. 在牆壁邊緣繪製圓弧岩壁、立體厚度與地面陰影（消除方塊邊緣）
-        for (let ty = 0; ty < MAP_H; ty++) {
-          for (let tx = 0; tx < MAP_W; tx++) {
-            if (map[ty][tx] !== TILE_WALL) continue;
-            const cx = (tx + 0.5) * PX_PER_TILE;
-            const cy = (ty + 0.5) * PX_PER_TILE;
-            const nearFloor =
-              (ty + 1 < MAP_H && map[ty + 1][tx] !== TILE_WALL) ||
-              (ty - 1 >= 0 && map[ty - 1][tx] !== TILE_WALL) ||
-              (tx + 1 < MAP_W && map[ty][tx + 1] !== TILE_WALL) ||
-              (tx - 1 >= 0 && map[ty][tx - 1] !== TILE_WALL);
-
-            if (!nearFloor) continue;
-
-            // 地面柔邊陰影
-            const southFloor = ty + 1 < MAP_H && map[ty + 1][tx] !== TILE_WALL;
-            if (southFloor) {
-              fillBlob(g, cx, cy + PX_PER_TILE * 0.58, PX_PER_TILE * 0.85, PX_PER_TILE * 0.48, "rgba(6, 4, 12, 0.52)");
-            }
-
-            // 圓潤岩壁主體
-            fillBlob(g, cx, cy, PX_PER_TILE * 0.68, PX_PER_TILE * 0.64, "#1a1426");
-            fillBlob(g, cx + (Math.random() - 0.5) * 4, cy - 2, PX_PER_TILE * 0.58, PX_PER_TILE * 0.5, "#332847");
-            fillBlob(g, cx + (Math.random() - 0.5) * 3, cy - 4, PX_PER_TILE * 0.42, PX_PER_TILE * 0.32, "#4a3b66");
-
-            // 頂部石頭反光與小苔蘚
-            if (Math.random() < 0.45) {
-              fillBlob(g, cx + (Math.random() - 0.5) * 6, cy - 3, randInt(2, 4), randInt(1, 2), "#5e4c80");
-            }
-            if (Math.random() < 0.32) {
-              fillBlob(g, cx + (Math.random() - 0.5) * 7, cy + 2, randInt(2, 4), randInt(1, 3), "#326649");
-            }
-          }
-        }
+        mapCtx.putImageData(img, 0, 0);
       }
 
       function addLog(text, cls = "") {
@@ -791,11 +787,11 @@
         updateUI();
       }
 
-      // ===== 生成圓潤有機的自然洞窟 =====
+      // ===== 生成連貫洞窟地形 =====
       function carveCircle(cx, cy, r) {
         for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
           for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
-            if (x <= 0 || y <= 0 || x >= MAP_W - 1 || y >= MAP_H - 1) continue;
+            if (x <= 1 || y <= 1 || x >= MAP_W - 2 || y >= MAP_H - 2) continue;
             if (Math.hypot(x - cx, y - cy) <= r) map[y][x] = TILE_FLOOR;
           }
         }
@@ -840,7 +836,6 @@
           caverns.push({ cx, cy, r });
         }
 
-        // 在洞窟邊緣點綴火把
         for (let y = 1; y < MAP_H - 1; y++) {
           for (let x = 1; x < MAP_W - 1; x++) {
             if (map[y][x] === TILE_WALL && map[y + 1][x] !== TILE_WALL && Math.random() < 0.16) {
@@ -881,7 +876,7 @@
           }
         }
 
-        bakeOrganicCave();
+        bakeJaggedCave();
         computeFOV();
       }
 
@@ -1161,7 +1156,6 @@
         ctx.arc(sx, sy, TILE, 0, Math.PI * 2);
         ctx.fill();
 
-        // 圓形漩渦傳送陣
         ctx.fillStyle = "#171124";
         ctx.beginPath();
         ctx.arc(sx, sy, TILE * 0.36, 0, Math.PI * 2);
@@ -1218,7 +1212,8 @@
           if (shakeTime <= 0) shakeMag = 0;
         }
 
-        ctx.fillStyle = "#110d18";
+        // 整個螢幕填滿與岩壁深處完全一致的顏色，牆壁無縫延伸到邊緣
+        ctx.fillStyle = "#0e0a15";
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
         if (!explored || explored.length === 0) {
@@ -1230,7 +1225,7 @@
         ctx.translate(sx, sy);
         ctx.imageSmoothingEnabled = false;
 
-        // 1. 一次貼上整層「自然圓弧有機洞窟」背景
+        // 1. 貼上整層連續鋸齒岩壁洞窟
         ctx.drawImage(mapCanvas, offsetX, offsetY, MAP_W * TILE, MAP_H * TILE);
 
         // 2. 發光漩渦入口
@@ -1243,9 +1238,9 @@
           pLightX, pLightY, TILE * 2.5,
           pLightX, pLightY, TILE * (FOV_RADIUS + 2)
         );
-        fogGrad.addColorStop(0, "rgba(11, 9, 16, 0)");
-        fogGrad.addColorStop(0.55, "rgba(11, 9, 16, 0.32)");
-        fogGrad.addColorStop(1, "rgba(11, 9, 16, 0.86)");
+        fogGrad.addColorStop(0, "rgba(14, 10, 21, 0)");
+        fogGrad.addColorStop(0.55, "rgba(14, 10, 21, 0.34)");
+        fogGrad.addColorStop(1, "rgba(14, 10, 21, 0.88)");
         ctx.fillStyle = fogGrad;
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
