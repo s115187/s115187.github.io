@@ -777,7 +777,6 @@
             const gx = px / PX - 0.5;
             const gy = py / PX - 0.5;
 
-            // 大尺度扭曲 + 高頻鋸齒，徹底打破圓形/方形邊界
             const warpX = fbm(gx * 0.65 + seed, gy * 0.65) * 0.62;
             const warpY = fbm(gx * 0.65, gy * 0.65 + seed + 3.1) * 0.62;
             const jagged = fbm(gx * 2.1 + seed, gy * 2.1) * 0.34;
@@ -785,26 +784,21 @@
 
             let r, g, b;
             if (f > 0.62) {
-              // 天然不規則岩地（無格線、無方塊）
               const grain = fbm(gx * 1.4, gy * 1.4);
               r = grain > 0.1 ? 49 : grain < -0.1 ? 37 : 43;
               g = grain > 0.1 ? 41 : grain < -0.1 ? 30 : 35;
               b = grain > 0.1 ? 68 : grain < -0.1 ? 52 : 60;
             } else if (f > 0.52) {
-              // 牆腳深陰影（AO）
               r = 25; g = 19; b = 36;
             } else if (f > 0.44) {
-              // 銳利不規則岩石稜線
               const edgeHi = fbm(gx * 3.8, gy * 3.8) > 0 ? 14 : -4;
               r = 88 + edgeHi; g = 72 + edgeHi; b = 118 + edgeHi;
             } else if (f > 0.28) {
-              // 橫向岩層斷面紋理（Stratified Rock）
               const strata = Math.sin(py * 0.22 + jagged * 12) > 0 ? 8 : -6;
               r = 50 + strata; g = 40 + strata; b = 70 + strata;
             } else if (f > 0.16) {
               r = 27; g = 21; b = 40;
             } else {
-              // 深處岩塊背景直接融合螢幕邊緣
               r = 11; g = 8; b = 18;
             }
 
@@ -821,28 +815,23 @@
         }
         mapCtx.putImageData(img, 0, 0);
 
-        // 在連續地板上點綴細長裂紋與自然苔蘚
+        // 零星細長裂紋與自然苔蘚（稀疏自然、不對齊網格）
         const g = mapCtx;
-        for (let ty = 1; ty < MAP_H - 1; ty++) {
-          for (let tx = 1; tx < MAP_W - 1; tx++) {
-            if (isWall(tx, ty)) continue;
-            const x = tx * PX;
-            const y = ty * PX;
-            const r = Math.random();
-            if (r < 0.22) {
-              g.fillStyle = "#191324";
-              const cx = x + randInt(4, 22);
-              const cy = y + randInt(4, 22);
-              g.fillRect(cx, cy, randInt(4, 10), 2);
-              g.fillRect(cx + 4, cy + 2, 2, randInt(4, 7));
-            } else if (r < 0.34) {
-              g.fillStyle = "#2d6a4f";
-              const mx = x + randInt(4, 20);
-              const my = y + randInt(4, 20);
-              g.fillRect(mx, my, 6, 4);
-              g.fillStyle = "#40916c";
-              g.fillRect(mx + 2, my, 2, 2);
-            }
+        for (let i = 0; i < 42; i++) {
+          const tx = randInt(2, MAP_W - 3);
+          const ty = randInt(2, MAP_H - 3);
+          if (isWall(tx, ty)) continue;
+          const x = tx * PX + randInt(0, PX - 8);
+          const y = ty * PX + randInt(0, PX - 8);
+          if (Math.random() < 0.65) {
+            g.fillStyle = "#191324";
+            g.fillRect(x, y, randInt(4, 10), 2);
+            g.fillRect(x + randInt(2, 6), y + 2, 2, randInt(4, 7));
+          } else {
+            g.fillStyle = "#2d6a4f";
+            g.fillRect(x, y, randInt(5, 8), randInt(3, 5));
+            g.fillStyle = "#40916c";
+            g.fillRect(x + 2, y, 2, 2);
           }
         }
       }
@@ -966,27 +955,12 @@
           caverns.push({ cx, cy, r });
         }
 
+        // 稀疏自然的火把
         for (let y = 1; y < MAP_H - 1; y++) {
           for (let x = 1; x < MAP_W - 1; x++) {
-            if (isWall(x, y) && !isWall(x, y + 1) && Math.random() < 0.16) {
+            if (isWall(x, y) && !isWall(x, y + 1) && Math.random() < 0.11) {
+              if (torches.some(t => Math.hypot(t.x - x, t.y - y) < 3.2)) continue;
               torches.push({ x, y, phase: Math.random() * Math.PI * 2 });
-            }
-          }
-        }
-
-        for (let y = 2; y < MAP_H - 2; y++) {
-          for (let x = 2; x < MAP_W - 2; x++) {
-            if (isWall(x, y)) continue;
-            const nearWall = isWall(x, y - 1) || isWall(x - 1, y) || isWall(x + 1, y);
-            const r = Math.random();
-            if (nearWall && r < 0.2) {
-              const kind = Math.random();
-              if (kind < 0.35) decor.push({ x: x + 0.5, y: y + 0.5, type: "crystal_blue", glow: "#38bdf8" });
-              else if (kind < 0.65) decor.push({ x: x + 0.5, y: y + 0.5, type: "crystal_purple", glow: "#a78bfa" });
-              else if (kind < 0.85) decor.push({ x: x + 0.5, y: y + 0.5, type: "mushrooms", glow: "#34d399" });
-              else decor.push({ x: x + 0.5, y: y + 0.5, type: "barrel", glow: null });
-            } else if (!nearWall && r < 0.04) {
-              decor.push({ x: x + 0.5, y: y + 0.5, type: "rubble", glow: null });
             }
           }
         }
@@ -997,6 +971,36 @@
         const last = caverns[caverns.length - 1];
         map[last.cy][last.cx] = TILE_STAIRS;
         stairsPos = { x: last.cx + 0.5, y: last.cy + 0.5 };
+
+        // 自然散落的裝飾物（數量少、亞像素隨機偏移、隨機縮放翻轉、保持最小間距）
+        for (let y = 2; y < MAP_H - 2; y++) {
+          for (let x = 2; x < MAP_W - 2; x++) {
+            if (isWall(x, y)) continue;
+            const nearWall = isWall(x, y - 1) || isWall(x - 1, y) || isWall(x + 1, y);
+            const r = Math.random();
+            if (!nearWall && r >= 0.015) continue;
+            if (nearWall && r >= 0.07) continue;
+
+            const dx = x + 0.5 + (Math.random() - 0.5) * 0.64;
+            const dy = y + 0.5 + (Math.random() - 0.5) * 0.56;
+            if (Math.hypot(dx - stairsPos.x, dy - stairsPos.y) < 1.8) continue;
+            if (Math.hypot(dx - player.x, dy - player.y) < 1.4) continue;
+            if (decor.some(d => Math.hypot(d.x - dx, d.y - dy) < 1.85)) continue;
+
+            const scale = 0.72 + Math.random() * 0.43;
+            const flip = Math.random() < 0.5;
+
+            if (nearWall) {
+              const kind = Math.random();
+              if (kind < 0.34) decor.push({ x: dx, y: dy, type: "crystal_blue", glow: "#38bdf8", scale, flip });
+              else if (kind < 0.62) decor.push({ x: dx, y: dy, type: "crystal_purple", glow: "#a78bfa", scale, flip });
+              else if (kind < 0.85) decor.push({ x: dx, y: dy, type: "mushrooms", glow: "#34d399", scale, flip });
+              else decor.push({ x: dx, y: dy, type: "barrel", glow: null, scale, flip });
+            } else {
+              decor.push({ x: dx, y: dy, type: "rubble", glow: null, scale: 0.7 + Math.random() * 0.35, flip });
+            }
+          }
+        }
 
         for (let i = 1; i < caverns.length; i++) {
           const c = caverns[i];
@@ -1371,20 +1375,27 @@
         // 1. 貼上天然不規則岩壁洞窟背景
         ctx.drawImage(mapCanvas, offsetX, offsetY, MAP_W * TILE, MAP_H * TILE);
 
-        // 2. 32×32 高細節像素裝飾
+        // 2. 自然散落的 32×32 像素裝飾（含隨機縮放與翻轉）
         for (const d of decor) {
           const tx = Math.floor(d.x), ty = Math.floor(d.y);
           if (!explored[ty] || !explored[ty][tx]) continue;
-          const dx = offsetX + (d.x - 0.5) * TILE;
-          const dy = offsetY + (d.y - 0.5) * TILE;
+          const cx = offsetX + d.x * TILE;
+          const cy = offsetY + d.y * TILE;
+          const size = TILE * d.scale;
+
           if (d.glow && visible[ty][tx]) {
-            const g = ctx.createRadialGradient(dx + TILE / 2, dy + TILE / 2, 2, dx + TILE / 2, dy + TILE / 2, TILE * 1.45);
-            g.addColorStop(0, d.glow + "44");
+            const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, size * 1.45);
+            g.addColorStop(0, d.glow + "40");
             g.addColorStop(1, "rgba(0,0,0,0)");
             ctx.fillStyle = g;
-            ctx.fillRect(dx - TILE, dy - TILE, TILE * 3, TILE * 3);
+            ctx.fillRect(cx - size * 1.5, cy - size * 1.5, size * 3, size * 3);
           }
-          ctx.drawImage(getDecor32(d.type), dx, dy, TILE, TILE);
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          if (d.flip) ctx.scale(-1, 1);
+          ctx.drawImage(getDecor32(d.type), -size / 2, -size / 2, size, size);
+          ctx.restore();
         }
 
         // 3. 發光漩渦入口
