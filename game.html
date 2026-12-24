@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
-  <title>深淵地牢 Abyss Dungeon (16-bit 細緻像素版)</title>
+  <title>深淵地牢 Abyss Dungeon (32-bit 像素版)</title>
   <style>
     :root {
-      --bg: #0c0913;
-      --panel: rgba(16, 12, 24, 0.9);
+      --bg: #0b0812;
+      --panel: rgba(15, 11, 22, 0.9);
       --border: #635282;
       --text: #f3effa;
       --muted: #a69db8;
@@ -251,7 +251,7 @@
     <div id="overlay-start" class="overlay">
       <h1>深淵地牢</h1>
       <p>
-        <b>16-bit 細緻像素洞窟・手工點繪裝飾</b><br>
+        <b>32-bit 高精細像素洞窟・多層立體岩壁與晶簇</b><br>
         <b>WASD / 方向鍵</b> 8 方向自由奔跑（撞牆順邊滑行）<br>
         <b>空白鍵 / 滑鼠左鍵</b> 揮劍斬擊｜<b>R</b> 重開
       </p>
@@ -267,11 +267,11 @@
 
   <script>
     (() => {
-      // ===== 遊戲常數 =====
+      // ===== 遊戲常數（升級為 32×32 px/tile） =====
       const MAP_W = 28;
       const MAP_H = 17;
-      const PX = 16; // 標準 16x16 復古像素格
-      const FOV_RADIUS = 7.2;
+      const PX = 32; // 32-bit 高細節像素格
+      const FOV_RADIUS = 7.4;
       const TILE_WALL = 0;
       const TILE_FLOOR = 1;
       const TILE_STAIRS = 2;
@@ -315,7 +315,7 @@
         "n": "#84cc16", "N": "#4d7c0f", "h": "#f3c69f", "H": "#c9936b"
       };
 
-      // ===== 16×16 角色、怪物、道具與「精緻像素洞窟裝飾」 =====
+      // ===== 16×16 角色、怪物、道具精靈圖 =====
       const SPRITES = {
         player_idle: [
           "......rrrr......",
@@ -514,114 +514,21 @@
           "................",
           "................",
           "................"
-        ],
-        // 手繪像素風洞窟裝飾
-        crystal_blue: [
-          "................",
-          "........c.......",
-          ".......cwc......",
-          ".......cVc..c...",
-          "....c..cVb.cwc..",
-          "...cwc.bVb.cVb..",
-          "...cVb.bVb.bVb..",
-          "...bVb.bBb.bBb..",
-          "...bBbbbBbbbBb..",
-          "....mBBBBBBBm...",
-          "....dBBBBBBBd...",
-          ".....dmmmmmmd...",
-          "................",
-          "................",
-          "................",
-          "................"
-        ],
-        crystal_purple: [
-          "................",
-          ".......C........",
-          "......CwC...C...",
-          "......Cvb..CwC..",
-          "...C..Cvb..Cvb..",
-          "..CwC.bvb..bvb..",
-          "..Cvb.bvb..bvk..",
-          "..bvb.bvk..bvk..",
-          "...bCCbbCCbbk...",
-          "....mCCCCCCm....",
-          "....dvvvvvvd....",
-          ".....dmmmmmd....",
-          "................",
-          "................",
-          "................",
-          "................"
-        ],
-        mushrooms: [
-          "................",
-          "................",
-          "................",
-          "................",
-          "......tttt......",
-          ".....twwsSt.....",
-          "....tssstsst....",
-          ".....SSllSS.....",
-          ".......ll..ccc..",
-          ".......ll.cwcVc.",
-          ".......al.cVVcc.",
-          "......mal..mll..",
-          ".....MffMM.Mll..",
-          "....MMfMfMMMM...",
-          "................",
-          "................"
-        ],
-        barrel: [
-          "................",
-          "................",
-          ".....zzzzzz.....",
-          "....zZZZZZZz....",
-          "...zZxZZZZxZz...",
-          "...mmmmmmmmmm...",
-          "...zZxZZZZxZz...",
-          "...zZxZZZZxZz...",
-          "...zZxZZZZxZz...",
-          "...mmmmmmmmmm...",
-          "...zZxZZZZxZz...",
-          "...zZxZZZZxZz...",
-          "....zxxxxxxz....",
-          ".....zzzzzz.....",
-          "................",
-          "................"
-        ],
-        rubble: [
-          "................",
-          "................",
-          "................",
-          "................",
-          "................",
-          "................",
-          ".......aa.......",
-          "......allm......",
-          ".....ammddm.....",
-          "...aa.mdddm..m..",
-          "..allm.mmm..am..",
-          "..mddm.....ddm..",
-          "...mm..MM...m...",
-          "......MffM......",
-          "................",
-          "................"
         ]
       };
 
       const spriteCache = {};
       const flashCache = {};
-      function getSprite(name, flash = false, outline = true) {
-        const key = name + (outline ? "" : "_no");
+      function getSprite(name, flash = false) {
         const cache = flash ? flashCache : spriteCache;
-        if (cache[key]) return cache[key];
-
+        if (cache[name]) return cache[name];
         const data = SPRITES[name];
         const c = document.createElement("canvas");
         c.width = 16;
         c.height = 16;
         const sctx = c.getContext("2d");
 
-        if (!flash && outline) {
+        if (!flash) {
           sctx.fillStyle = "#110d17";
           for (let y = 0; y < 16; y++) {
             for (let x = 0; x < 16; x++) {
@@ -633,7 +540,6 @@
             }
           }
         }
-
         for (let y = 0; y < 16; y++) {
           for (let x = 0; x < 16; x++) {
             const col = PAL[data[y][x]];
@@ -643,7 +549,101 @@
             }
           }
         }
-        cache[key] = c;
+        cache[name] = c;
+        return c;
+      }
+
+      // ===== 32×32 高精細像素裝飾生成器 =====
+      const decorCache = {};
+      function getDecor32(type) {
+        if (decorCache[type]) return decorCache[type];
+        const c = document.createElement("canvas");
+        c.width = 32;
+        c.height = 32;
+        const g = c.getContext("2d");
+
+        if (type === "crystal_blue" || type === "crystal_purple") {
+          const isBlue = type === "crystal_blue";
+          const dark = isBlue ? "#1e3a8a" : "#4c1d95";
+          const mid = isBlue ? "#2563eb" : "#7c3aed";
+          const light = isBlue ? "#60a5fa" : "#a78bfa";
+          const hi = isBlue ? "#e0f2fe" : "#f3e8ff";
+
+          // 陰影底座
+          g.fillStyle = "rgba(0,0,0,0.45)";
+          g.fillRect(6, 26, 20, 4);
+          g.fillStyle = "#2b213b";
+          g.fillRect(7, 24, 18, 4);
+
+          const drawPrism = (pts, col) => {
+            g.fillStyle = col;
+            g.beginPath();
+            g.moveTo(pts[0][0], pts[0][1]);
+            for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+            g.closePath();
+            g.fill();
+          };
+          // 左側晶柱
+          drawPrism([[8, 25], [6, 15], [10, 10], [13, 15], [12, 25]], mid);
+          drawPrism([[8, 25], [6, 15], [10, 10], [10, 25]], light);
+          g.fillStyle = hi; g.fillRect(8, 12, 1, 6);
+          // 右側晶柱
+          drawPrism([[19, 25], [20, 16], [24, 12], [26, 18], [23, 25]], dark);
+          drawPrism([[19, 25], [20, 16], [24, 12], [22, 25]], mid);
+          g.fillStyle = light; g.fillRect(21, 14, 1, 5);
+          // 中央主晶柱
+          drawPrism([[12, 26], [11, 11], [16, 4], [21, 11], [19, 26]], mid);
+          drawPrism([[12, 26], [11, 11], [16, 4], [16, 26]], light);
+          drawPrism([[16, 26], [16, 4], [21, 11], [19, 26]], dark);
+          g.fillStyle = hi; g.fillRect(14, 7, 2, 10); g.fillRect(13, 9, 1, 4);
+        } else if (type === "mushrooms") {
+          // 地面青苔基座
+          g.fillStyle = "#1b4332"; g.fillRect(5, 24, 22, 4);
+          g.fillStyle = "#2d6a4f"; g.fillRect(7, 23, 18, 3);
+          g.fillStyle = "#40916c"; g.fillRect(9, 23, 5, 1); g.fillRect(18, 24, 4, 1);
+          // 大蘑菇
+          g.fillStyle = "#94a3b8"; g.fillRect(13, 15, 4, 10);
+          g.fillStyle = "#e2e8f0"; g.fillRect(14, 15, 2, 10);
+          g.fillStyle = "#059669"; g.fillRect(8, 10, 14, 6);
+          g.fillStyle = "#10b981"; g.fillRect(10, 8, 10, 4);
+          g.fillStyle = "#6ee7b7"; g.fillRect(11, 9, 3, 2); g.fillRect(17, 11, 2, 2);
+          g.fillStyle = "#ecfdf5"; g.fillRect(12, 9, 1, 1);
+          // 小蘑菇
+          g.fillStyle = "#94a3b8"; g.fillRect(21, 20, 2, 5);
+          g.fillStyle = "#0284c7"; g.fillRect(19, 17, 6, 4);
+          g.fillStyle = "#38bdf8"; g.fillRect(20, 16, 4, 2);
+          g.fillStyle = "#e0f2fe"; g.fillRect(21, 17, 1, 1);
+        } else if (type === "barrel") {
+          g.fillStyle = "rgba(0,0,0,0.45)"; g.fillRect(7, 26, 18, 4);
+          // 木桶主體
+          g.fillStyle = "#4a2c16"; g.fillRect(8, 9, 16, 19);
+          g.fillStyle = "#6e4223"; g.fillRect(9, 9, 14, 18);
+          g.fillStyle = "#8c5730"; g.fillRect(11, 10, 8, 16);
+          g.fillStyle = "#a86d42"; g.fillRect(12, 10, 2, 16);
+          // 木板縫隙
+          g.fillStyle = "#3d2311";
+          g.fillRect(12, 9, 1, 18); g.fillRect(16, 9, 1, 18); g.fillRect(20, 9, 1, 18);
+          // 頂蓋
+          g.fillStyle = "#5c361c"; g.fillRect(9, 7, 14, 4);
+          g.fillStyle = "#8c5730"; g.fillRect(10, 8, 12, 2);
+          // 鐵箍
+          g.fillStyle = "#334155"; g.fillRect(8, 12, 16, 2); g.fillRect(8, 22, 16, 2);
+          g.fillStyle = "#64748b"; g.fillRect(9, 12, 6, 1); g.fillRect(9, 22, 6, 1);
+        } else if (type === "rubble") {
+          g.fillStyle = "rgba(0,0,0,0.38)"; g.fillRect(6, 23, 20, 4);
+          // 左石塊
+          g.fillStyle = "#2b213b"; g.fillRect(7, 18, 9, 7);
+          g.fillStyle = "#433459"; g.fillRect(8, 17, 7, 5);
+          g.fillStyle = "#5c4a78"; g.fillRect(9, 17, 4, 2);
+          // 右大石塊
+          g.fillStyle = "#251c33"; g.fillRect(15, 14, 11, 11);
+          g.fillStyle = "#3e3054"; g.fillRect(16, 13, 9, 9);
+          g.fillStyle = "#614e80"; g.fillRect(17, 13, 5, 3);
+          // 小青苔
+          g.fillStyle = "#2d6a4f"; g.fillRect(14, 22, 4, 2);
+          g.fillStyle = "#40916c"; g.fillRect(15, 22, 2, 1);
+        }
+        decorCache[type] = c;
         return c;
       }
 
@@ -729,10 +729,10 @@
         return map[ty][tx] === TILE_WALL;
       }
 
-      // ===== 繪製「正統 16-bit 細緻像素洞窟」 =====
-      function bakePixelCave() {
+      // ===== 繪製「32-bit 高精細像素洞窟」 =====
+      function bakePixelCave32() {
         const g = mapCtx;
-        g.fillStyle = "#0c0913";
+        g.fillStyle = "#0b0812";
         g.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
 
         for (let ty = 0; ty < MAP_H; ty++) {
@@ -741,96 +741,90 @@
             const y = ty * PX;
 
             if (!isWall(tx, ty)) {
-              // 細緻石地底色（低對比、乾淨耐看）
+              // 32×32 多層次石板地板
               const alt = (tx + ty) % 2 === 0;
               g.fillStyle = alt ? "#2c243d" : "#282038";
               g.fillRect(x, y, PX, PX);
 
-              // 天然石板接縫與細微高光
-              g.fillStyle = "rgba(255,255,255,0.035)";
-              g.fillRect(x + 1, y + 1, PX - 2, 1);
+              // 細緻石磚接縫與立體斜邊高光
+              g.fillStyle = "#362c4a";
+              g.fillRect(x + 2, y + 2, PX - 4, 2);
+              g.fillStyle = "#20192e";
+              g.fillRect(x + 1, y + PX - 2, PX - 2, 2);
+              g.fillRect(x + PX - 2, y + 1, 2, PX - 2);
               g.fillStyle = "rgba(0,0,0,0.22)";
-              g.fillRect(x, y + PX - 1, PX, 1);
-              g.fillRect(x + PX - 1, y, 1, PX);
+              g.fillRect(x, y + 15, PX, 1);
+              if ((tx + ty) % 2 === 0) g.fillRect(x + 16, y, 1, 15);
+              else g.fillRect(x + 10, y + 16, 1, 16);
 
+              // 自然石縫與青苔細節
               const r = Math.random();
               if (r < 0.25) {
-                // 細微裂紋
-                g.fillStyle = "#1d1729";
-                g.fillRect(x + randInt(2, 10), y + randInt(2, 10), randInt(2, 5), 1);
-                g.fillRect(x + randInt(4, 12), y + randInt(4, 12), 1, randInt(2, 4));
+                g.fillStyle = "#191324";
+                const cx = x + randInt(4, 20);
+                const cy = y + randInt(4, 20);
+                g.fillRect(cx, cy, randInt(4, 9), 1);
+                g.fillRect(cx + 3, cy + 1, 1, randInt(3, 6));
+                g.fillRect(cx + 4, cy + 4, 3, 1);
               } else if (r < 0.42) {
-                // 可愛的像素小石粒
-                g.fillStyle = "#3d3354";
-                g.fillRect(x + randInt(2, 12), y + randInt(2, 12), 2, 1);
-              } else if (r < 0.50) {
-                // 角落青苔
-                g.fillStyle = "#2d6a4f";
-                g.fillRect(x + 1, y + 1, 3, 2);
-                g.fillStyle = "#40916c";
-                g.fillRect(x + 2, y + 1, 1, 1);
+                g.fillStyle = "#403559";
+                g.fillRect(x + randInt(4, 24), y + randInt(4, 24), 3, 2);
+                g.fillStyle = "#20182e";
+                g.fillRect(x + randInt(6, 26), y + randInt(6, 26), 2, 2);
+              } else if (r < 0.52) {
+                g.fillStyle = "#1b4332"; g.fillRect(x + 2, y + 2, 6, 4);
+                g.fillStyle = "#2d6a4f"; g.fillRect(x + 3, y + 2, 4, 3);
+                g.fillStyle = "#40916c"; g.fillRect(x + 4, y + 2, 2, 1);
               }
 
-              // 靠牆陰影（Environment Ambient Occlusion）
+              // 靠牆環境光遮蔽陰影（AO）
               if (isWall(tx, ty - 1)) {
-                g.fillStyle = "rgba(10, 7, 16, 0.48)";
-                g.fillRect(x, y, PX, 4);
-                g.fillStyle = "rgba(10, 7, 16, 0.22)";
-                g.fillRect(x, y + 4, PX, 3);
+                g.fillStyle = "rgba(8, 5, 14, 0.55)"; g.fillRect(x, y, PX, 6);
+                g.fillStyle = "rgba(8, 5, 14, 0.28)"; g.fillRect(x, y + 6, PX, 5);
+                g.fillStyle = "rgba(8, 5, 14, 0.12)"; g.fillRect(x, y + 11, PX, 4);
               }
               if (isWall(tx - 1, ty)) {
-                g.fillStyle = "rgba(10, 7, 16, 0.28)";
-                g.fillRect(x, y, 2, PX);
+                g.fillStyle = "rgba(8, 5, 14, 0.32)"; g.fillRect(x, y, 4, PX);
               }
               if (isWall(tx + 1, ty)) {
-                g.fillStyle = "rgba(10, 7, 16, 0.28)";
-                g.fillRect(x + PX - 2, y, 2, PX);
+                g.fillStyle = "rgba(8, 5, 14, 0.32)"; g.fillRect(x + PX - 4, y, 4, PX);
               }
             } else {
-              // 牆壁：如果南邊是地板，繪製 16-bit 立體岩壁斷面
               const southFloor = ty + 1 < MAP_H && !isWall(tx, ty + 1);
-              const touchesFloor =
-                southFloor ||
-                !isWall(tx, ty - 1) ||
-                !isWall(tx - 1, ty) ||
-                !isWall(tx + 1, ty);
+              const touchesFloor = southFloor || !isWall(tx, ty - 1) || !isWall(tx - 1, ty) || !isWall(tx + 1, ty);
 
               if (southFloor) {
-                // 頂部邊緣亮稜線
-                g.fillStyle = "#5c4a78";
-                g.fillRect(x, y, PX, 2);
-                g.fillStyle = "#4a3b63";
-                g.fillRect(x, y + 2, PX, 2);
-                // 垂直岩層斷面
-                g.fillStyle = "#35294a";
-                g.fillRect(x, y + 4, PX, 8);
-                g.fillStyle = "#261c36";
-                g.fillRect(x, y + 12, PX, 4);
-                // 岩層縱向裂縫
-                g.fillStyle = "#1b1426";
-                const cx = x + (tx % 2 === 0 ? 5 : 10);
-                g.fillRect(cx, y + 4, 1, 11);
-                g.fillRect(cx + 1, y + 8, 1, 4);
-                // 懸垂青苔藤蔓
-                if (Math.random() < 0.35) {
-                  g.fillStyle = "#2d6a4f";
-                  const vx = x + randInt(2, 12);
-                  g.fillRect(vx, y + 2, 2, randInt(4, 9));
-                  g.fillStyle = "#40916c";
-                  g.fillRect(vx, y + 3, 1, 3);
+                // 32-bit 多層次岩壁頂面稜線
+                g.fillStyle = "#1e162b"; g.fillRect(x, y, PX, 4);
+                g.fillStyle = "#675487"; g.fillRect(x, y + 2, PX, 3);
+                g.fillStyle = "#534270"; g.fillRect(x, y + 5, PX, 3);
+                // 垂直岩壁斷面
+                g.fillStyle = "#3a2d52"; g.fillRect(x, y + 8, PX, 14);
+                g.fillStyle = "#2b203d"; g.fillRect(x, y + 22, PX, 10);
+                // 立體石塊鑿面與裂紋
+                g.fillStyle = "#483863";
+                g.fillRect(x + 2, y + 9, 12, 8);
+                g.fillRect(x + 17, y + 12, 13, 8);
+                g.fillStyle = "#191224";
+                g.fillRect(x + 14, y + 8, 2, 18);
+                g.fillRect(x, y + 19, PX, 2);
+                g.fillRect(x + 8, y + 21, 2, 10);
+                // 懸垂苔蘚藤蔓
+                if (Math.random() < 0.42) {
+                  const vx = x + randInt(4, 24);
+                  const vh = randInt(8, 18);
+                  g.fillStyle = "#1b4332"; g.fillRect(vx, y + 4, 4, vh);
+                  g.fillStyle = "#2d6a4f"; g.fillRect(vx + 1, y + 4, 2, vh - 2);
+                  g.fillStyle = "#40916c"; g.fillRect(vx + 1, y + 6, 1, 5);
                 }
               } else if (touchesFloor) {
-                // 側邊與頂邊岩塊厚度
-                g.fillStyle = "#191324";
-                g.fillRect(x, y, PX, PX);
-                g.fillStyle = "#2c223d";
-                if (!isWall(tx, ty - 1)) g.fillRect(x, y + PX - 4, PX, 4);
-                if (!isWall(tx - 1, ty)) g.fillRect(x + PX - 3, y, 3, PX);
-                if (!isWall(tx + 1, ty)) g.fillRect(x, y, 3, PX);
+                g.fillStyle = "#151020"; g.fillRect(x, y, PX, PX);
+                g.fillStyle = "#2e2440";
+                if (!isWall(tx, ty - 1)) g.fillRect(x, y + PX - 6, PX, 6);
+                if (!isWall(tx - 1, ty)) g.fillRect(x + PX - 5, y, 5, PX);
+                if (!isWall(tx + 1, ty)) g.fillRect(x, y, 5, PX);
               } else {
-                // 深處背景直接融進螢幕邊緣
-                g.fillStyle = "#0c0913";
-                g.fillRect(x, y, PX, PX);
+                g.fillStyle = "#0b0812"; g.fillRect(x, y, PX, PX);
               }
             }
           }
@@ -902,7 +896,7 @@
         gameState = "playing";
         overlayStart.classList.add("hidden");
         overlayOver.classList.add("hidden");
-        addLog("水晶微光與火光閃爍，歡迎來到第 1 層深淵地牢！", "log-gold");
+        addLog("32-bit 像素洞窟已載入，歡迎來到第 1 層深淵地牢！", "log-gold");
         updateUI();
       }
 
@@ -956,7 +950,6 @@
           caverns.push({ cx, cy, r });
         }
 
-        // 放置壁掛火把
         for (let y = 1; y < MAP_H - 1; y++) {
           for (let x = 1; x < MAP_W - 1; x++) {
             if (isWall(x, y) && !isWall(x, y + 1) && Math.random() < 0.16) {
@@ -965,20 +958,19 @@
           }
         }
 
-        // 在牆角與地面自然點綴手工像素裝飾（不阻擋行走）
         for (let y = 2; y < MAP_H - 2; y++) {
           for (let x = 2; x < MAP_W - 2; x++) {
             if (isWall(x, y)) continue;
             const nearWall = isWall(x, y - 1) || isWall(x - 1, y) || isWall(x + 1, y);
             const r = Math.random();
-            if (nearWall && r < 0.18) {
+            if (nearWall && r < 0.2) {
               const kind = Math.random();
-              if (kind < 0.35) decor.push({ x: x + 0.5, y: y + 0.5, sprite: "crystal_blue", glow: "#38bdf8" });
-              else if (kind < 0.65) decor.push({ x: x + 0.5, y: y + 0.5, sprite: "crystal_purple", glow: "#a78bfa" });
-              else if (kind < 0.85) decor.push({ x: x + 0.5, y: y + 0.5, sprite: "mushrooms", glow: "#34d399" });
-              else decor.push({ x: x + 0.5, y: y + 0.5, sprite: "barrel", glow: null });
+              if (kind < 0.35) decor.push({ x: x + 0.5, y: y + 0.5, type: "crystal_blue", glow: "#38bdf8" });
+              else if (kind < 0.65) decor.push({ x: x + 0.5, y: y + 0.5, type: "crystal_purple", glow: "#a78bfa" });
+              else if (kind < 0.85) decor.push({ x: x + 0.5, y: y + 0.5, type: "mushrooms", glow: "#34d399" });
+              else decor.push({ x: x + 0.5, y: y + 0.5, type: "barrel", glow: null });
             } else if (!nearWall && r < 0.04) {
-              decor.push({ x: x + 0.5, y: y + 0.5, sprite: "rubble", glow: null });
+              decor.push({ x: x + 0.5, y: y + 0.5, type: "rubble", glow: null });
             }
           }
         }
@@ -1015,7 +1007,7 @@
           }
         }
 
-        bakePixelCave();
+        bakePixelCave32();
         computeFOV();
       }
 
@@ -1348,7 +1340,7 @@
           if (shakeTime <= 0) shakeMag = 0;
         }
 
-        ctx.fillStyle = "#0c0913";
+        ctx.fillStyle = "#0b0812";
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
         if (!explored || explored.length === 0) {
@@ -1360,23 +1352,23 @@
         ctx.translate(sx, sy);
         ctx.imageSmoothingEnabled = false;
 
-        // 1. 貼上銳利 16-bit 洞窟背景
+        // 1. 貼上銳利 32-bit 高細節洞窟背景
         ctx.drawImage(mapCanvas, offsetX, offsetY, MAP_W * TILE, MAP_H * TILE);
 
-        // 2. 手工像素裝飾（水晶簇、發光蘑菇、木桶、碎石）
+        // 2. 32×32 高細節像素裝飾
         for (const d of decor) {
           const tx = Math.floor(d.x), ty = Math.floor(d.y);
           if (!explored[ty] || !explored[ty][tx]) continue;
           const dx = offsetX + (d.x - 0.5) * TILE;
           const dy = offsetY + (d.y - 0.5) * TILE;
           if (d.glow && visible[ty][tx]) {
-            const g = ctx.createRadialGradient(dx + TILE / 2, dy + TILE / 2, 2, dx + TILE / 2, dy + TILE / 2, TILE * 1.4);
+            const g = ctx.createRadialGradient(dx + TILE / 2, dy + TILE / 2, 2, dx + TILE / 2, dy + TILE / 2, TILE * 1.45);
             g.addColorStop(0, d.glow + "44");
             g.addColorStop(1, "rgba(0,0,0,0)");
             ctx.fillStyle = g;
             ctx.fillRect(dx - TILE, dy - TILE, TILE * 3, TILE * 3);
           }
-          ctx.drawImage(getSprite(d.sprite, false, false), dx, dy, TILE, TILE);
+          ctx.drawImage(getDecor32(d.type), dx, dy, TILE, TILE);
         }
 
         // 3. 發光漩渦入口
@@ -1389,9 +1381,9 @@
           pLightX, pLightY, TILE * 2.8,
           pLightX, pLightY, TILE * (FOV_RADIUS + 2.2)
         );
-        fogGrad.addColorStop(0, "rgba(12, 9, 19, 0)");
-        fogGrad.addColorStop(0.55, "rgba(12, 9, 19, 0.3)");
-        fogGrad.addColorStop(1, "rgba(12, 9, 19, 0.86)");
+        fogGrad.addColorStop(0, "rgba(11, 8, 18, 0)");
+        fogGrad.addColorStop(0.55, "rgba(11, 8, 18, 0.3)");
+        fogGrad.addColorStop(1, "rgba(11, 8, 18, 0.86)");
         ctx.fillStyle = fogGrad;
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
