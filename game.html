@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
-  <title>深淵地牢 Abyss Dungeon (free D.png 貼圖版)</title>
+  <title>深淵地牢 Abyss Dungeon (free D.png 完整裝飾版)</title>
   <style>
     :root {
       --bg: #0a0b11;
@@ -251,7 +251,7 @@
     <div id="overlay-start" class="overlay">
       <h1>深淵地牢</h1>
       <p>
-        <b>free D.png 真實貼圖版</b><br>
+        <b>free D.png 完整貼圖＋裝飾物版</b><br>
         <b>WASD / 方向鍵</b> 8 方向自由奔跑<br>
         <b>空白鍵 / 滑鼠左鍵</b> 揮劍斬擊｜<b>R</b> 重開
       </p>
@@ -288,7 +288,7 @@
       let offsetX = 0;
       let offsetY = 0;
 
-      // ===== 載入外部貼圖 free D.png =====
+      // ===== 載入外部貼圖 free D.png 與相對座標表 =====
       const tileset = new Image();
       let tilesetLoaded = false;
       tileset.onload = () => {
@@ -296,6 +296,36 @@
         if (map.length > 0) bakeDungeonMap();
       };
       tileset.src = "free D.png";
+
+      // 依據 free D.png 畫面中的物件相對位置比例切圖（寬高皆為 0~1）
+      const TS_REGIONS = {
+        floor:     { x: 0.130, y: 0.150, w: 0.048, h: 0.045 },
+        wallFront: { x: 0.130, y: 0.065, w: 0.052, h: 0.072 },
+        wallTop:   { x: 0.130, y: 0.025, w: 0.052, h: 0.028 },
+        barrel:    { x: 0.775, y: 0.435, w: 0.058, h: 0.062 },
+        bones:     { x: 0.700, y: 0.448, w: 0.052, h: 0.042 },
+        pot:       { x: 0.625, y: 0.515, w: 0.055, h: 0.058 },
+        skull:     { x: 0.702, y: 0.520, w: 0.052, h: 0.050 },
+        banner:    { x: 0.775, y: 0.508, w: 0.060, h: 0.072 },
+        potion:    { x: 0.630, y: 0.592, w: 0.042, h: 0.050 },
+        chest:     { x: 0.696, y: 0.592, w: 0.062, h: 0.058 },
+        torch:     { x: 0.784, y: 0.588, w: 0.040, h: 0.062 },
+        pillar:    { x: 0.548, y: 0.578, w: 0.060, h: 0.076 }
+      };
+
+      function drawTSRegion(targetCtx, key, dx, dy, dw, dh) {
+        if (!tilesetLoaded) return false;
+        const r = TS_REGIONS[key];
+        if (!r) return false;
+        const iw = tileset.naturalWidth;
+        const ih = tileset.naturalHeight;
+        targetCtx.drawImage(
+          tileset,
+          r.x * iw, r.y * ih, r.w * iw, r.h * ih,
+          dx, dy, dw, dh
+        );
+        return true;
+      }
 
       function resizeCanvas() {
         const dpr = window.devicePixelRatio || 1;
@@ -602,6 +632,7 @@
       let rooms = [];
       let enemies = [];
       let items = [];
+      let decor = [];
       let dustMotes = [];
       let floatTexts = [];
       let particles = [];
@@ -643,20 +674,12 @@
         return map[ty][tx] === TILE_WALL;
       }
 
-      // ===== 使用 free D.png 貼圖（若載入失敗則自動退回高細節備援） =====
+      // ===== 使用 free D.png 繪製地牢背景 =====
       function bakeDungeonMap() {
         const g = mapCtx;
         g.imageSmoothingEnabled = false;
         g.fillStyle = "#0a0b11";
         g.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
-
-        const iw = tileset.naturalWidth;
-        const ih = tileset.naturalHeight;
-
-        // 依據 free D.png 左上角房間區塊的相對比例取樣地板、牆面、牆頂
-        const floorSrc = { x: iw * 0.13, y: ih * 0.15, w: iw * 0.048, h: ih * 0.045 };
-        const wallFrontSrc = { x: iw * 0.13, y: ih * 0.065, w: iw * 0.052, h: ih * 0.072 };
-        const wallTopSrc = { x: iw * 0.13, y: ih * 0.025, w: iw * 0.052, h: ih * 0.028 };
 
         for (let y = 0; y < MAP_H; y++) {
           for (let x = 0; x < MAP_W; x++) {
@@ -664,15 +687,10 @@
             const py = y * PX;
 
             if (!isWall(x, y)) {
-              if (tilesetLoaded) {
-                g.drawImage(tileset, floorSrc.x, floorSrc.y, floorSrc.w, floorSrc.h, px, py, PX, PX);
-              } else {
+              if (!drawTSRegion(g, "floor", px, py, PX, PX)) {
                 const hash = (x * 73 + y * 139) % 4;
                 g.fillStyle = ["#242a3a", "#212736", "#272e3f", "#232837"][hash];
                 g.fillRect(px, py, PX, PX);
-                g.fillStyle = "rgba(10, 12, 18, 0.34)";
-                g.fillRect(px, py + PX - 2, PX, 2);
-                g.fillRect(px + PX - 2, py, 2, PX);
               }
               if (isWall(x, y - 1)) {
                 g.fillStyle = "rgba(8, 10, 16, 0.45)";
@@ -681,17 +699,14 @@
             } else {
               const southFloor = y + 1 < MAP_H && !isWall(x, y + 1);
               if (southFloor) {
-                if (tilesetLoaded) {
-                  g.drawImage(tileset, wallFrontSrc.x, wallFrontSrc.y, wallFrontSrc.w, wallFrontSrc.h, px, py, PX, PX);
-                } else {
+                if (!drawTSRegion(g, "wallFront", px, py, PX, PX)) {
                   g.fillStyle = "#2b3347";
                   g.fillRect(px, py, PX, PX);
                   g.fillStyle = "#627399";
                   g.fillRect(px, py + 8, PX, 3);
                 }
               } else {
-                if (tilesetLoaded) {
-                  g.drawImage(tileset, wallTopSrc.x, wallTopSrc.y, wallTopSrc.w, wallTopSrc.h, px, py, PX, PX);
+                if (drawTSRegion(g, "wallTop", px, py, PX, PX)) {
                   g.fillStyle = "rgba(10, 11, 17, 0.42)";
                   g.fillRect(px, py, PX, PX);
                 } else {
@@ -770,7 +785,7 @@
         gameState = "playing";
         overlayStart.classList.add("hidden");
         overlayOver.classList.add("hidden");
-        addLog(tilesetLoaded ? "已載入 free D.png 貼圖！進入第 1 層。" : "進入第 1 層地牢！", "log-gold");
+        addLog(tilesetLoaded ? "已載入 free D.png 完整裝飾與貼圖！" : "進入第 1 層地牢！", "log-gold");
         updateUI();
       }
 
@@ -791,6 +806,7 @@
         rooms = [];
         enemies = [];
         items = [];
+        decor = [];
         floatTexts = [];
         particles = [];
         slashes = [];
@@ -821,6 +837,31 @@
         map[last.cy][last.cx] = TILE_STAIRS;
         stairsPos = { x: last.cx + 0.5, y: last.cy + 0.5 };
 
+        // 擺設 free D.png 內的火把、旗幟、木桶、陶罐、骷髏頭、骨頭、石柱
+        const floorProps = ["barrel", "pot", "bones", "skull"];
+        for (const r of rooms) {
+          // 北牆固定放發光火把或旗幟
+          if (Math.random() < 0.72) {
+            decor.push({ x: r.x + 1.5, y: r.y + 0.35, type: "torch", glow: true });
+            if (r.w >= 6) decor.push({ x: r.x + r.w - 1.5, y: r.y + 0.35, type: "torch", glow: true });
+          } else {
+            decor.push({ x: r.cx + 0.5, y: r.y + 0.25, type: "banner", glow: false });
+          }
+          // 房間角落隨機放 1~2 個小道具
+          const pCount = randInt(1, 2);
+          for (let p = 0; p < pCount; p++) {
+            const px = Math.random() < 0.5 ? r.x + 0.7 : r.x + r.w - 0.7;
+            const py = r.y + r.h - 0.7;
+            const type = floorProps[randInt(0, floorProps.length - 1)];
+            if (Math.hypot(px - stairsPos.x, py - stairsPos.y) > 1.2) {
+              decor.push({ x: px, y: py, type, glow: false });
+            }
+          }
+          if (Math.random() < 0.4 && r !== rooms[0] && r !== last) {
+            decor.push({ x: r.x + 1.2, y: r.y + 1.2, type: "pillar", glow: false });
+          }
+        }
+
         for (let i = 1; i < rooms.length; i++) {
           const r = rooms[i];
           const count = randInt(1, Math.min(3, 1 + Math.floor(floor / 2)));
@@ -837,7 +878,7 @@
             if (!isSolid(ix, iy) && Math.hypot(ix - stairsPos.x, iy - stairsPos.y) > 1.2) {
               const roll = Math.random();
               if (roll < 0.45) items.push({ x: ix, y: iy, type: "potion", name: "生命藥水" });
-              else if (roll < 0.78) items.push({ x: ix, y: iy, type: "gold", name: "金幣袋", val: randInt(8, 18) + floor * 4 });
+              else if (roll < 0.78) items.push({ x: ix, y: iy, type: "gold", name: "寶箱", val: randInt(10, 22) + floor * 5 });
               else if (roll < 0.9) items.push({ x: ix, y: iy, type: "atk", name: "附魔長劍" });
               else items.push({ x: ix, y: iy, type: "def", name: "秘銀聖盾" });
             }
@@ -1018,9 +1059,9 @@
               spawnParticles(item.x, item.y, "#34d399", 10);
             } else if (item.type === "gold") {
               player.gold += item.val;
-              addLog(`拾取了 ${item.val} 金幣！`, "log-gold");
+              addLog(`開啟了${item.name}，獲得 ${item.val} 金幣！`, "log-gold");
               addFloatText(player.x, player.y - 0.3, `+${item.val}G`, "#f7c948");
-              spawnParticles(item.x, item.y, "#f7c948", 10);
+              spawnParticles(item.x, item.y, "#f7c948", 12);
             } else if (item.type === "atk") {
               player.atk += 2;
               addLog(`獲得了${item.name}，攻擊力 +2！`, "log-gold");
@@ -1170,9 +1211,31 @@
         ctx.translate(sx, sy);
         ctx.imageSmoothingEnabled = false;
 
+        // 1. 貼上 free D.png 地牢背景
         ctx.drawImage(mapCanvas, offsetX, offsetY, MAP_W * TILE, MAP_H * TILE);
+
+        // 2. 繪製 free D.png 切出的裝飾物（火把、木桶、旗幟、陶罐、骷髏、骨頭、石柱）
+        for (const d of decor) {
+          const tx = Math.floor(d.x), ty = Math.floor(d.y);
+          if (!explored[ty] || !explored[ty][tx]) continue;
+          const cx = offsetX + d.x * TILE;
+          const cy = offsetY + d.y * TILE;
+          if (d.glow && visible[ty][tx]) {
+            const flicker = Math.sin(animClock * 10 + d.x) * 0.12 + 0.88;
+            const g = ctx.createRadialGradient(cx, cy - TILE * 0.15, 2, cx, cy, TILE * 2.1 * flicker);
+            g.addColorStop(0, "rgba(251, 146, 60, 0.38)");
+            g.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = g;
+            ctx.fillRect(cx - TILE * 2.2, cy - TILE * 2.2, TILE * 4.4, TILE * 4.4);
+          }
+          const size = d.type === "pillar" ? TILE * 1.08 : TILE * 0.86;
+          drawTSRegion(ctx, d.type, cx - size / 2, cy - size / 2, size, size);
+        }
+
+        // 3. 傳送法陣
         drawStairsPortal();
 
+        // 4. 柔和光場迷霧
         const pLightX = offsetX + player.x * TILE;
         const pLightY = offsetY + player.y * TILE;
         const fogGrad = ctx.createRadialGradient(
@@ -1185,16 +1248,24 @@
         ctx.fillStyle = fogGrad;
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
+        // 5. 物品（藥水與寶箱直接優先使用 free D.png 貼圖）
         for (const i of items) {
           const tx = Math.floor(i.x), ty = Math.floor(i.y);
           if (!visible[ty] || !visible[ty][tx]) continue;
-          const bob = Math.sin(animClock * 4 + i.x + i.y) * (TILE * 0.06);
+          const bob = Math.sin(animClock * 4 + i.x + i.y) * (TILE * 0.05);
           const ix = offsetX + (i.x - 0.5) * TILE;
           const iy = offsetY + (i.y - 0.5) * TILE;
-          drawShadow(ix + TILE / 2, iy + TILE * 0.84, TILE * 0.25);
-          ctx.drawImage(getSprite(i.type), ix, iy + bob, TILE, TILE);
+          drawShadow(ix + TILE / 2, iy + TILE * 0.84, TILE * 0.26);
+          if (i.type === "potion" && tilesetLoaded) {
+            drawTSRegion(ctx, "potion", ix + TILE * 0.1, iy + bob + TILE * 0.08, TILE * 0.8, TILE * 0.8);
+          } else if (i.type === "gold" && tilesetLoaded) {
+            drawTSRegion(ctx, "chest", ix + TILE * 0.06, iy + bob * 0.5 + TILE * 0.06, TILE * 0.88, TILE * 0.88);
+          } else {
+            ctx.drawImage(getSprite(i.type), ix, iy + bob, TILE, TILE);
+          }
         }
 
+        // 6. 敵人
         for (const e of enemies) {
           const tx = Math.floor(e.x), ty = Math.floor(e.y);
           if (!visible[ty] || !visible[ty][tx]) continue;
@@ -1216,6 +1287,7 @@
           ctx.fillRect(cx - TILE / 2 + 3, cy - TILE / 2 - 4, Math.ceil((TILE - 6) * ratio), 3);
         }
 
+        // 7. 主角
         let playerFrame = "player_idle";
         let runBob = Math.sin(animClock * 4) * (TILE * 0.025);
         let runTilt = 0;
@@ -1230,6 +1302,7 @@
         drawShadow(pcx, offsetY + (player.y + 0.36) * TILE, TILE * 0.3);
         drawAnimatedSprite(getSprite(playerFrame, player.flash > 0), pcx, pcy, TILE, player.flip, runTilt);
 
+        // 8. 雙層拖尾刀光
         for (let i = slashes.length - 1; i >= 0; i--) {
           const s = slashes[i];
           s.life -= dt;
@@ -1253,6 +1326,7 @@
           if (s.life <= 0) slashes.splice(i, 1);
         }
 
+        // 9. 粒子
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx * dt;
@@ -1266,6 +1340,7 @@
           if (p.life <= 0) particles.splice(i, 1);
         }
 
+        // 10. 漂浮傷害數字
         ctx.font = `bold ${Math.max(11, Math.floor(TILE * 0.48))}px 'Courier New', monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
