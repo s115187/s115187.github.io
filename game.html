@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
-  <title>深淵地牢 Abyss Dungeon (32-bit 天然不規則洞窟版)</title>
+  <title>深淵地牢 Abyss Dungeon (Wizard of Legend 風格重繪版)</title>
   <style>
     :root {
-      --bg: #0b0812;
-      --panel: rgba(15, 11, 22, 0.9);
-      --border: #635282;
-      --text: #f3effa;
-      --muted: #a69db8;
+      --bg: #0c0d14;
+      --panel: rgba(14, 17, 26, 0.9);
+      --border: #4a5568;
+      --text: #eef2f7;
+      --muted: #9aa5b4;
       --accent: #f7c948;
-      --good: #4fd18b;
+      --good: #34d399;
     }
 
     * {
@@ -82,14 +82,14 @@
     }
 
     .stat {
-      background: rgba(10, 8, 16, 0.85);
-      border: 2px solid #3c3054;
+      background: rgba(8, 10, 16, 0.88);
+      border: 2px solid #2d3748;
       padding: 2px 8px;
     }
 
-    .stat.hp { color: #ff8f99; border-color: #702a38; }
-    .stat.xp { color: #8ec7ff; border-color: #295280; }
-    .stat.gold { color: var(--accent); border-color: #755c1c; }
+    .stat.hp { color: #ff8f99; border-color: #742a2a; }
+    .stat.xp { color: #7dd3fc; border-color: #2b6cb0; }
+    .stat.gold { color: var(--accent); border-color: #975a16; }
 
     .log-box {
       position: fixed;
@@ -127,7 +127,7 @@
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: radial-gradient(circle at center, rgba(30, 23, 46, 0.92), rgba(8, 6, 12, 0.97));
+      background: radial-gradient(circle at center, rgba(22, 27, 42, 0.92), rgba(8, 10, 16, 0.97));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -144,7 +144,7 @@
       color: var(--accent);
       font-size: clamp(2.1rem, 5vw, 3.2rem);
       letter-spacing: 6px;
-      text-shadow: 0 4px 0 #4d3808, 0 0 28px rgba(247, 201, 72, 0.4);
+      text-shadow: 0 4px 0 #5a3e0a, 0 0 26px rgba(247, 201, 72, 0.35);
     }
 
     .overlay p {
@@ -251,8 +251,8 @@
     <div id="overlay-start" class="overlay">
       <h1>深淵地牢</h1>
       <p>
-        <b>32-bit 天然不規則洞窟・碎形岩壁雕刻</b><br>
-        <b>WASD / 方向鍵</b> 8 方向自由奔跑（撞牆順邊滑行）<br>
+        <b>Wizard of Legend 經典石殿像素風</b><br>
+        <b>WASD / 方向鍵</b> 8 方向自由奔跑<br>
         <b>空白鍵 / 滑鼠左鍵</b> 揮劍斬擊｜<b>R</b> 重開
       </p>
       <button id="btn-start">開始探險</button>
@@ -267,11 +267,11 @@
 
   <script>
     (() => {
-      // ===== 遊戲常數（32×32 px/tile） =====
+      // ===== 遊戲常數 =====
       const MAP_W = 28;
       const MAP_H = 17;
       const PX = 32;
-      const FOV_RADIUS = 7.4;
+      const FOV_RADIUS = 8.2;
       const TILE_WALL = 0;
       const TILE_FLOOR = 1;
       const TILE_STAIRS = 2;
@@ -307,8 +307,8 @@
       // ===== 調色盤 =====
       const PAL = {
         ".": null,
-        "w": "#ffffff", "l": "#d9e2ec", "a": "#9fb3c8", "m": "#627d98", "d": "#334e68", "k": "#110d17",
-        "g": "#f7c948", "y": "#fff0b3", "o": "#c9971a", "z": "#7a4b2a", "x": "#4d2d18", "Z": "#a66e3f",
+        "w": "#ffffff", "l": "#e2e8f0", "a": "#a0aec0", "m": "#718096", "d": "#2d3748", "k": "#0c0d14",
+        "g": "#f7c948", "y": "#fff3c4", "o": "#c9971a", "z": "#7a4b2a", "x": "#4d2d18", "Z": "#a66e3f",
         "r": "#e0485a", "R": "#9e1f33", "p": "#ff9eb0",
         "b": "#3b82f6", "B": "#1e40af", "c": "#7dd3fc", "C": "#a78bfa", "v": "#6d28d9", "V": "#38bdf8",
         "s": "#34d399", "S": "#059669", "t": "#a7f3d0", "M": "#2d6a4f", "f": "#40916c",
@@ -529,7 +529,7 @@
         const sctx = c.getContext("2d");
 
         if (!flash) {
-          sctx.fillStyle = "#110d17";
+          sctx.fillStyle = "#0c0d14";
           for (let y = 0; y < 16; y++) {
             for (let x = 0; x < 16; x++) {
               if (!PAL[data[y][x]]) continue;
@@ -553,7 +553,7 @@
         return c;
       }
 
-      // ===== 32×32 高精細像素裝飾生成器 =====
+      // ===== 32×32 Wizard of Legend 風格俐落建築裝飾 =====
       const decorCache = {};
       function getDecor32(type) {
         if (decorCache[type]) return decorCache[type];
@@ -562,72 +562,70 @@
         c.height = 32;
         const g = c.getContext("2d");
 
-        if (type === "crystal_blue" || type === "crystal_purple") {
-          const isBlue = type === "crystal_blue";
-          const dark = isBlue ? "#1e3a8a" : "#4c1d95";
-          const mid = isBlue ? "#2563eb" : "#7c3aed";
-          const light = isBlue ? "#60a5fa" : "#a78bfa";
-          const hi = isBlue ? "#e0f2fe" : "#f3e8ff";
-
-          g.fillStyle = "rgba(0,0,0,0.45)";
-          g.fillRect(6, 26, 20, 4);
-          g.fillStyle = "#2b213b";
-          g.fillRect(7, 24, 18, 4);
-
-          const drawPrism = (pts, col) => {
-            g.fillStyle = col;
-            g.beginPath();
-            g.moveTo(pts[0][0], pts[0][1]);
-            for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
-            g.closePath();
-            g.fill();
-          };
-          drawPrism([[8, 25], [6, 15], [10, 10], [13, 15], [12, 25]], mid);
-          drawPrism([[8, 25], [6, 15], [10, 10], [10, 25]], light);
-          g.fillStyle = hi; g.fillRect(8, 12, 1, 6);
-          drawPrism([[19, 25], [20, 16], [24, 12], [26, 18], [23, 25]], dark);
-          drawPrism([[19, 25], [20, 16], [24, 12], [22, 25]], mid);
-          g.fillStyle = light; g.fillRect(21, 14, 1, 5);
-          drawPrism([[12, 26], [11, 11], [16, 4], [21, 11], [19, 26]], mid);
-          drawPrism([[12, 26], [11, 11], [16, 4], [16, 26]], light);
-          drawPrism([[16, 26], [16, 4], [21, 11], [19, 26]], dark);
-          g.fillStyle = hi; g.fillRect(14, 7, 2, 10); g.fillRect(13, 9, 1, 4);
-        } else if (type === "mushrooms") {
-          g.fillStyle = "#1b4332"; g.fillRect(5, 24, 22, 4);
-          g.fillStyle = "#2d6a4f"; g.fillRect(7, 23, 18, 3);
-          g.fillStyle = "#40916c"; g.fillRect(9, 23, 5, 1); g.fillRect(18, 24, 4, 1);
-          g.fillStyle = "#94a3b8"; g.fillRect(13, 15, 4, 10);
-          g.fillStyle = "#e2e8f0"; g.fillRect(14, 15, 2, 10);
-          g.fillStyle = "#059669"; g.fillRect(8, 10, 14, 6);
-          g.fillStyle = "#10b981"; g.fillRect(10, 8, 10, 4);
-          g.fillStyle = "#6ee7b7"; g.fillRect(11, 9, 3, 2); g.fillRect(17, 11, 2, 2);
-          g.fillStyle = "#ecfdf5"; g.fillRect(12, 9, 1, 1);
-          g.fillStyle = "#94a3b8"; g.fillRect(21, 20, 2, 5);
-          g.fillStyle = "#0284c7"; g.fillRect(19, 17, 6, 4);
-          g.fillStyle = "#38bdf8"; g.fillRect(20, 16, 4, 2);
-          g.fillStyle = "#e0f2fe"; g.fillRect(21, 17, 1, 1);
-        } else if (type === "barrel") {
-          g.fillStyle = "rgba(0,0,0,0.45)"; g.fillRect(7, 26, 18, 4);
-          g.fillStyle = "#4a2c16"; g.fillRect(8, 9, 16, 19);
-          g.fillStyle = "#6e4223"; g.fillRect(9, 9, 14, 18);
-          g.fillStyle = "#8c5730"; g.fillRect(11, 10, 8, 16);
-          g.fillStyle = "#a86d42"; g.fillRect(12, 10, 2, 16);
-          g.fillStyle = "#3d2311";
-          g.fillRect(12, 9, 1, 18); g.fillRect(16, 9, 1, 18); g.fillRect(20, 9, 1, 18);
-          g.fillStyle = "#5c361c"; g.fillRect(9, 7, 14, 4);
-          g.fillStyle = "#8c5730"; g.fillRect(10, 8, 12, 2);
-          g.fillStyle = "#334155"; g.fillRect(8, 12, 16, 2); g.fillRect(8, 22, 16, 2);
-          g.fillStyle = "#64748b"; g.fillRect(9, 12, 6, 1); g.fillRect(9, 22, 6, 1);
-        } else if (type === "rubble") {
-          g.fillStyle = "rgba(0,0,0,0.38)"; g.fillRect(6, 23, 20, 4);
-          g.fillStyle = "#2b213b"; g.fillRect(7, 18, 9, 7);
-          g.fillStyle = "#433459"; g.fillRect(8, 17, 7, 5);
-          g.fillStyle = "#5c4a78"; g.fillRect(9, 17, 4, 2);
-          g.fillStyle = "#251c33"; g.fillRect(15, 14, 11, 11);
-          g.fillStyle = "#3e3054"; g.fillRect(16, 13, 9, 9);
-          g.fillStyle = "#614e80"; g.fillRect(17, 13, 5, 3);
-          g.fillStyle = "#2d6a4f"; g.fillRect(14, 22, 4, 2);
-          g.fillStyle = "#40916c"; g.fillRect(15, 22, 2, 1);
+        if (type === "brazier") {
+          // 古典石座火盆（WoL 標誌性元素）
+          g.fillStyle = "rgba(0,0,0,0.4)";
+          g.fillRect(7, 25, 18, 4);
+          g.fillStyle = "#1f2433";
+          g.fillRect(8, 22, 16, 5);
+          g.fillStyle = "#363e54";
+          g.fillRect(10, 15, 12, 8);
+          g.fillStyle = "#566280";
+          g.fillRect(11, 16, 4, 6);
+          g.fillStyle = "#262c3d";
+          g.fillRect(7, 13, 18, 4);
+          g.fillStyle = "#6c7a9c";
+          g.fillRect(8, 13, 16, 2);
+          // 火焰底座
+          g.fillStyle = "#ea580c";
+          g.fillRect(10, 8, 12, 6);
+          g.fillStyle = "#facc15";
+          g.fillRect(12, 6, 8, 7);
+          g.fillStyle = "#fef9c3";
+          g.fillRect(14, 8, 4, 4);
+        } else if (type === "banner") {
+          // 深紅金邊垂掛旗幟（簡潔高對比）
+          g.fillStyle = "rgba(0,0,0,0.3)";
+          g.fillRect(10, 26, 12, 3);
+          g.fillStyle = "#92400e";
+          g.fillRect(8, 5, 16, 3);
+          g.fillStyle = "#f7c948";
+          g.fillRect(6, 5, 2, 3); g.fillRect(24, 5, 2, 3);
+          g.fillStyle = "#991b1b";
+          g.fillRect(10, 8, 12, 17);
+          g.fillStyle = "#dc2626";
+          g.fillRect(11, 8, 5, 16);
+          g.fillStyle = "#f7c948";
+          g.fillRect(15, 11, 2, 8); g.fillRect(13, 14, 6, 2);
+        } else if (type === "pillar") {
+          // 破損石柱
+          g.fillStyle = "rgba(0,0,0,0.4)";
+          g.fillRect(7, 25, 18, 4);
+          g.fillStyle = "#282f42";
+          g.fillRect(9, 10, 14, 17);
+          g.fillStyle = "#3c4661";
+          g.fillRect(10, 10, 8, 16);
+          g.fillStyle = "#5b698a";
+          g.fillRect(9, 8, 14, 4);
+          g.fillRect(8, 24, 16, 3);
+          g.fillStyle = "#7e8eb5";
+          g.fillRect(10, 8, 12, 1);
+          g.fillStyle = "#161a26";
+          g.fillRect(16, 15, 5, 2);
+        } else if (type === "crate") {
+          // 俐落木箱
+          g.fillStyle = "rgba(0,0,0,0.4)";
+          g.fillRect(7, 25, 18, 4);
+          g.fillStyle = "#3e2723";
+          g.fillRect(8, 12, 16, 15);
+          g.fillStyle = "#6d4c41";
+          g.fillRect(9, 13, 14, 13);
+          g.fillStyle = "#8d6e63";
+          g.fillRect(9, 13, 14, 2);
+          g.fillStyle = "#4e342e";
+          g.fillRect(9, 19, 14, 2);
+          g.fillRect(11, 14, 2, 11);
+          g.fillRect(19, 14, 2, 11);
         }
         decorCache[type] = c;
         return c;
@@ -673,7 +671,6 @@
       let explored = [];
       let enemies = [];
       let items = [];
-      let torches = [];
       let decor = [];
       let dustMotes = [];
       let floatTexts = [];
@@ -695,7 +692,7 @@
         x: 1.5, y: 1.5,
         facingX: 1, facingY: 0,
         flip: false,
-        speed: 4.8,
+        speed: 5.0,
         walkPhase: 0,
         dustTimer: 0,
         moving: false,
@@ -715,123 +712,91 @@
         return map[ty][tx] === TILE_WALL;
       }
 
-      // ===== 真正不規則的天然洞窟碎形雜訊（fBM） =====
-      function hash2(ix, iy) {
-        const s = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
-        return s - Math.floor(s);
-      }
+      // ===== 繪製《Wizard of Legend》一代經典 2.5D 冷調石殿 =====
+      function bakeWoLDungeon() {
+        const g = mapCtx;
+        g.fillStyle = "#0c0d14";
+        g.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
 
-      function valueNoise(x, y) {
-        const ix = Math.floor(x);
-        const iy = Math.floor(y);
-        const fx = x - ix;
-        const fy = y - iy;
-        const ux = fx * fx * (3 - 2 * fx);
-        const uy = fy * fy * (3 - 2 * fy);
-        const a = hash2(ix, iy);
-        const b = hash2(ix + 1, iy);
-        const c = hash2(ix, iy + 1);
-        const d = hash2(ix + 1, iy + 1);
-        return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-      }
+        for (let y = 0; y < MAP_H; y++) {
+          for (let x = 0; x < MAP_W; x++) {
+            const px = x * PX;
+            const py = y * PX;
 
-      function fbm(x, y) {
-        let v = 0;
-        let amp = 0.5;
-        let freq = 1;
-        for (let i = 0; i < 4; i++) {
-          v += amp * (valueNoise(x * freq, y * freq) * 2 - 1);
-          freq *= 2.08;
-          amp *= 0.48;
-        }
-        return v;
-      }
+            if (!isWall(x, y)) {
+              // 1. 清爽大面積冷調石板地（WoL 經典低對比平整色階，絕不雜亂）
+              const v = (x * 13 + y * 29) % 11;
+              g.fillStyle = v === 0 ? "#282f40" : v < 4 ? "#232938" : "#252c3c";
+              g.fillRect(px, py, PX, PX);
 
-      function sampleField(fx, fy) {
-        const x0 = Math.floor(fx);
-        const y0 = Math.floor(fy);
-        const tx = fx - x0;
-        const ty = fy - y0;
-        const sx = tx * tx * (3 - 2 * tx);
-        const sy = ty * ty * (3 - 2 * ty);
-        const v = (x, y) => isWall(x, y) ? 0 : 1;
-        const a = v(x0, y0);
-        const b = v(x0 + 1, y0);
-        const c = v(x0, y0 + 1);
-        const d = v(x0 + 1, y0 + 1);
-        const top = a + (b - a) * sx;
-        const bot = c + (d - c) * sx;
-        return top + (bot - top) * sy;
-      }
+              // 極簡 1px 淡暗石縫（僅暗示結構，不搶戲）
+              g.fillStyle = "rgba(12, 13, 20, 0.28)";
+              g.fillRect(px, py + PX - 1, PX, 1);
+              g.fillRect(px + PX - 1, py, 1, PX);
 
-      // ===== 繪製「32-bit 天然不規則岩壁洞窟」 =====
-      function bakePixelCave32() {
-        const W = mapCanvas.width;
-        const H = mapCanvas.height;
-        const img = mapCtx.createImageData(W, H);
-        const data = img.data;
-        const seed = floor * 7.31;
+              // 偶爾點綴一筆極淡斜向高光或小石裂
+              if ((x * 7 + y * 19) % 17 === 0) {
+                g.fillStyle = "#181d29";
+                g.fillRect(px + 6, py + 12, 10, 2);
+                g.fillRect(px + 14, py + 14, 2, 6);
+              } else if ((x * 11 + y * 23) % 19 === 0) {
+                g.fillStyle = "rgba(110, 128, 168, 0.14)";
+                g.fillRect(px + 4, py + 4, 8, 2);
+              }
 
-        for (let py = 0; py < H; py += 2) {
-          for (let px = 0; px < W; px += 2) {
-            const gx = px / PX - 0.5;
-            const gy = py / PX - 0.5;
-
-            const warpX = fbm(gx * 0.65 + seed, gy * 0.65) * 0.62;
-            const warpY = fbm(gx * 0.65, gy * 0.65 + seed + 3.1) * 0.62;
-            const jagged = fbm(gx * 2.1 + seed, gy * 2.1) * 0.34;
-            const f = sampleField(gx + warpX, gy + warpY) + jagged;
-
-            let r, g, b;
-            if (f > 0.62) {
-              const grain = fbm(gx * 1.4, gy * 1.4);
-              r = grain > 0.1 ? 49 : grain < -0.1 ? 37 : 43;
-              g = grain > 0.1 ? 41 : grain < -0.1 ? 30 : 35;
-              b = grain > 0.1 ? 68 : grain < -0.1 ? 52 : 60;
-            } else if (f > 0.52) {
-              r = 25; g = 19; b = 36;
-            } else if (f > 0.44) {
-              const edgeHi = fbm(gx * 3.8, gy * 3.8) > 0 ? 14 : -4;
-              r = 88 + edgeHi; g = 72 + edgeHi; b = 118 + edgeHi;
-            } else if (f > 0.28) {
-              const strata = Math.sin(py * 0.22 + jagged * 12) > 0 ? 8 : -6;
-              r = 50 + strata; g = 40 + strata; b = 70 + strata;
-            } else if (f > 0.16) {
-              r = 27; g = 21; b = 40;
+              // 2. 緊貼牆面的硬邊環境遮蔽陰影（AO）— 立刻拉出 2.5D 深度感！
+              if (isWall(x, y - 1)) {
+                g.fillStyle = "rgba(8, 10, 16, 0.45)";
+                g.fillRect(px, py, PX, 8);
+              }
+              if (isWall(x - 1, y)) {
+                g.fillStyle = "rgba(8, 10, 16, 0.28)";
+                g.fillRect(px, py, 5, PX);
+              }
+              if (isWall(x + 1, y)) {
+                g.fillStyle = "rgba(8, 10, 16, 0.28)";
+                g.fillRect(px + PX - 5, py, 5, PX);
+              }
             } else {
-              r = 11; g = 8; b = 18;
-            }
+              const southFloor = y + 1 < MAP_H && !isWall(x, y + 1);
+              const northFloor = y - 1 >= 0 && !isWall(x, y - 1);
+              const westFloor = x - 1 >= 0 && !isWall(x - 1, y);
+              const eastFloor = x + 1 < MAP_W && !isWall(x + 1, y);
 
-            for (let dy = 0; dy < 2; dy++) {
-              for (let dx = 0; dx < 2; dx++) {
-                const idx = ((py + dy) * W + (px + dx)) * 4;
-                data[idx] = r;
-                data[idx + 1] = g;
-                data[idx + 2] = b;
-                data[idx + 3] = 255;
+              if (southFloor) {
+                // 2.5D 立體牆面（Front Face）
+                g.fillStyle = "#10131e";
+                g.fillRect(px, py, PX, 8); // 頂部厚緣
+                g.fillStyle = "#5c6b8c";
+                g.fillRect(px, py + 7, PX, 2); // WoL 標誌性銳利亮灰藍稜線！
+
+                // 垂直石磚立面
+                g.fillStyle = "#2b3347";
+                g.fillRect(px, py + 9, PX, PX - 9);
+                g.fillStyle = "#364059";
+                g.fillRect(px + 2, py + 11, 12, 8);
+                g.fillRect(px + 17, py + 11, 13, 8);
+                g.fillRect(px + 9, py + 21, 14, 9);
+
+                // 深色磚縫與底部壓暗
+                g.fillStyle = "#171c29";
+                g.fillRect(px, py + 19, PX, 2);
+                g.fillRect(px + 14, py + 9, 2, 11);
+                g.fillRect(px + 7, py + 21, 2, 11);
+                g.fillRect(px + 23, py + 21, 2, 11);
+                g.fillStyle = "#0e111a";
+                g.fillRect(px, py + PX - 2, PX, 2);
+              } else {
+                // 牆頂面（Top Cap）：深邃靛黑，只在靠近地面邊緣畫 2px 銳利亮邊
+                g.fillStyle = "#0f121c";
+                g.fillRect(px, py, PX, PX);
+
+                g.fillStyle = "#4d5a78";
+                if (northFloor) g.fillRect(px, py, PX, 2);
+                if (westFloor) g.fillRect(px, py, 2, PX);
+                if (eastFloor) g.fillRect(px + PX - 2, py, 2, PX);
               }
             }
-          }
-        }
-        mapCtx.putImageData(img, 0, 0);
-
-        // 零星細長裂紋與自然苔蘚（稀疏自然、不對齊網格）
-        const g = mapCtx;
-        for (let i = 0; i < 42; i++) {
-          const tx = randInt(2, MAP_W - 3);
-          const ty = randInt(2, MAP_H - 3);
-          if (isWall(tx, ty)) continue;
-          const x = tx * PX + randInt(0, PX - 8);
-          const y = ty * PX + randInt(0, PX - 8);
-          if (Math.random() < 0.65) {
-            g.fillStyle = "#191324";
-            g.fillRect(x, y, randInt(4, 10), 2);
-            g.fillRect(x + randInt(2, 6), y + 2, 2, randInt(4, 7));
-          } else {
-            g.fillStyle = "#2d6a4f";
-            g.fillRect(x, y, randInt(5, 8), randInt(3, 5));
-            g.fillStyle = "#40916c";
-            g.fillRect(x + 2, y, 2, 2);
           }
         }
       }
@@ -877,7 +842,7 @@
           x: 1.5, y: 1.5,
           facingX: 1, facingY: 0,
           flip: false,
-          speed: 4.8,
+          speed: 5.0,
           walkPhase: 0,
           dustTimer: 0,
           moving: false,
@@ -889,44 +854,31 @@
           lv: 1, xp: 0, nextXp: 20,
           gold: 0
         };
-        dustMotes = Array.from({ length: 24 }, () => ({
+        dustMotes = Array.from({ length: 18 }, () => ({
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
-          s: Math.random() < 0.5 ? 2 : 3,
-          vy: -8 - Math.random() * 12,
-          vx: (Math.random() - 0.5) * 10,
-          a: Math.random() * 0.4 + 0.12
+          s: 2,
+          vy: -6 - Math.random() * 10,
+          vx: (Math.random() - 0.5) * 6,
+          a: Math.random() * 0.3 + 0.1
         }));
         generateFloor();
         gameState = "playing";
         overlayStart.classList.add("hidden");
         overlayOver.classList.add("hidden");
-        addLog("天然不規則洞窟已生成，歡迎來到第 1 層深淵地牢！", "log-gold");
+        addLog("已進入第 1 層冷調石殿！", "log-gold");
         updateUI();
       }
 
-      // ===== 生成不規則寬敞洞窟 =====
-      function carveCircle(cx, cy, r) {
-        for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
-          for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
-            if (x <= 1 || y <= 1 || x >= MAP_W - 2 || y >= MAP_H - 2) continue;
-            if (Math.hypot(x - cx, y - cy) <= r) map[y][x] = TILE_FLOOR;
+      // ===== 俐落的大廳與寬走廊（WoL 建築空間感） =====
+      function carveRect(x, y, w, h) {
+        for (let ty = y; ty < y + h; ty++) {
+          for (let tx = x; tx < x + w; tx++) {
+            if (tx > 0 && ty > 0 && tx < MAP_W - 1 && ty < MAP_H - 1) {
+              map[ty][tx] = TILE_FLOOR;
+            }
           }
         }
-      }
-
-      function carveWideCorridor(x1, y1, x2, y2) {
-        let cx = x1, cy = y1;
-        for (let i = 0; i < 60; i++) {
-          carveCircle(cx, cy, 1.45);
-          const dx = x2 - cx;
-          const dy = y2 - cy;
-          const d = Math.hypot(dx, dy);
-          if (d < 0.9) break;
-          cx += dx / d + (Math.random() - 0.5) * 0.35;
-          cy += dy / d + (Math.random() - 0.5) * 0.35;
-        }
-        carveCircle(x2, y2, 1.6);
       }
 
       function generateFloor() {
@@ -935,88 +887,66 @@
         explored = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(false));
         enemies = [];
         items = [];
-        torches = [];
         decor = [];
         floatTexts = [];
         particles = [];
         slashes = [];
 
-        const caverns = [];
-        for (let i = 0; i < 30 && caverns.length < 5; i++) {
-          const r = 2.4 + Math.random() * 1.25;
-          const cx = randInt(5, MAP_W - 6);
-          const cy = randInt(4, MAP_H - 5);
-          if (caverns.some(c => Math.hypot(c.cx - cx, c.cy - cy) < c.r + r + 1.8)) continue;
-          carveCircle(cx, cy, r);
-          if (caverns.length > 0) {
-            const prev = caverns[caverns.length - 1];
-            carveWideCorridor(prev.cx, prev.cy, cx, cy);
+        const rooms = [];
+        for (let i = 0; i < 40 && rooms.length < 5; i++) {
+          const w = randInt(5, 7);
+          const h = randInt(4, 6);
+          const x = randInt(2, MAP_W - w - 2);
+          const y = randInt(2, MAP_H - h - 2);
+          if (rooms.some(r => x < r.x + r.w + 1 && x + w + 1 > r.x && y < r.y + r.h + 1 && y + h + 1 > r.y)) continue;
+          carveRect(x, y, w, h);
+          const cx = Math.floor(x + w / 2);
+          const cy = Math.floor(y + h / 2);
+          if (rooms.length > 0) {
+            const prev = rooms[rooms.length - 1];
+            const x1 = Math.min(prev.cx, cx), x2 = Math.max(prev.cx, cx);
+            const y1 = Math.min(prev.cy, cy), y2 = Math.max(prev.cy, cy);
+            carveRect(x1, prev.cy - 1, x2 - x1 + 2, 2);
+            carveRect(cx - 1, y1, 2, y2 - y1 + 2);
           }
-          caverns.push({ cx, cy, r });
+          rooms.push({ x, y, w, h, cx, cy });
         }
 
-        // 稀疏自然的火把
-        for (let y = 1; y < MAP_H - 1; y++) {
-          for (let x = 1; x < MAP_W - 1; x++) {
-            if (isWall(x, y) && !isWall(x, y + 1) && Math.random() < 0.11) {
-              if (torches.some(t => Math.hypot(t.x - x, t.y - y) < 3.2)) continue;
-              torches.push({ x, y, phase: Math.random() * Math.PI * 2 });
-            }
-          }
-        }
+        player.x = rooms[0].cx + 0.5;
+        player.y = rooms[0].cy + 0.5;
 
-        player.x = caverns[0].cx + 0.5;
-        player.y = caverns[0].cy + 0.5;
-
-        const last = caverns[caverns.length - 1];
+        const last = rooms[rooms.length - 1];
         map[last.cy][last.cx] = TILE_STAIRS;
         stairsPos = { x: last.cx + 0.5, y: last.cy + 0.5 };
 
-        // 自然散落的裝飾物（數量少、亞像素隨機偏移、隨機縮放翻轉、保持最小間距）
-        for (let y = 2; y < MAP_H - 2; y++) {
-          for (let x = 2; x < MAP_W - 2; x++) {
-            if (isWall(x, y)) continue;
-            const nearWall = isWall(x, y - 1) || isWall(x - 1, y) || isWall(x + 1, y);
-            const r = Math.random();
-            if (!nearWall && r >= 0.015) continue;
-            if (nearWall && r >= 0.07) continue;
+        // 極度克制的對稱建築擺設：每個房間只在角落放少許火盆、旗幟、石柱或木箱
+        for (const r of rooms) {
+          // 房間北牆掛旗幟或火盆
+          if (Math.random() < 0.7) {
+            decor.push({ x: r.x + 1.5, y: r.y + 0.35, type: "brazier", glow: "#fb923c" });
+            if (r.w >= 6) decor.push({ x: r.x + r.w - 1.5, y: r.y + 0.35, type: "brazier", glow: "#fb923c" });
+          } else {
+            decor.push({ x: r.cx + 0.5, y: r.y + 0.1, type: "banner", glow: null });
+          }
 
-            const dx = x + 0.5 + (Math.random() - 0.5) * 0.64;
-            const dy = y + 0.5 + (Math.random() - 0.5) * 0.56;
-            if (Math.hypot(dx - stairsPos.x, dy - stairsPos.y) < 1.8) continue;
-            if (Math.hypot(dx - player.x, dy - player.y) < 1.4) continue;
-            if (decor.some(d => Math.hypot(d.x - dx, d.y - dy) < 1.85)) continue;
-
-            const scale = 0.72 + Math.random() * 0.43;
-            const flip = Math.random() < 0.5;
-
-            if (nearWall) {
-              const kind = Math.random();
-              if (kind < 0.34) decor.push({ x: dx, y: dy, type: "crystal_blue", glow: "#38bdf8", scale, flip });
-              else if (kind < 0.62) decor.push({ x: dx, y: dy, type: "crystal_purple", glow: "#a78bfa", scale, flip });
-              else if (kind < 0.85) decor.push({ x: dx, y: dy, type: "mushrooms", glow: "#34d399", scale, flip });
-              else decor.push({ x: dx, y: dy, type: "barrel", glow: null, scale, flip });
-            } else {
-              decor.push({ x: dx, y: dy, type: "rubble", glow: null, scale: 0.7 + Math.random() * 0.35, flip });
-            }
+          if (Math.random() < 0.45 && r !== rooms[0] && r !== last) {
+            decor.push({ x: r.x + 1.0, y: r.y + r.h - 0.8, type: Math.random() < 0.5 ? "pillar" : "crate", glow: null });
           }
         }
 
-        for (let i = 1; i < caverns.length; i++) {
-          const c = caverns[i];
+        for (let i = 1; i < rooms.length; i++) {
+          const r = rooms[i];
           const count = randInt(1, Math.min(3, 1 + Math.floor(floor / 2)));
           for (let e = 0; e < count; e++) {
-            const a = Math.random() * Math.PI * 2;
-            const d = Math.random() * (c.r * 0.6);
-            const ex = c.cx + 0.5 + Math.cos(a) * d;
-            const ey = c.cy + 0.5 + Math.sin(a) * d;
+            const ex = r.x + 1 + Math.random() * (r.w - 2);
+            const ey = r.y + 1 + Math.random() * (r.h - 2);
             if (!isSolid(ex, ey) && Math.hypot(ex - stairsPos.x, ey - stairsPos.y) > 1.2) {
               spawnEnemy(ex, ey);
             }
           }
           if (Math.random() < 0.85) {
-            const ix = c.cx + 0.5 + (Math.random() - 0.5) * 2.2;
-            const iy = c.cy + 0.5 + (Math.random() - 0.5) * 2;
+            const ix = r.x + 1 + Math.random() * (r.w - 2);
+            const iy = r.y + 1 + Math.random() * (r.h - 2);
             if (!isSolid(ix, iy) && Math.hypot(ix - stairsPos.x, iy - stairsPos.y) > 1.2) {
               const roll = Math.random();
               if (roll < 0.45) items.push({ x: ix, y: iy, type: "potion", name: "生命藥水" });
@@ -1027,7 +957,7 @@
           }
         }
 
-        bakePixelCave32();
+        bakeWoLDungeon();
         computeFOV();
       }
 
@@ -1035,7 +965,7 @@
         const types = [
           { name: "史萊姆", sprite: "slime", color: "#34d399", hp: 14 + floor * 4, atk: 4 + floor, def: 0, xp: 8, speed: 1.55 },
           { name: "哥布林", sprite: "goblin", color: "#84cc16", hp: 18 + floor * 5, atk: 5 + floor, def: 1, xp: 12, speed: 2.0 },
-          { name: "骷髏兵", sprite: "skeleton", color: "#d9e2ec", hp: 22 + floor * 6, atk: 6 + floor, def: 2, xp: 16, speed: 1.75 }
+          { name: "骷髏兵", sprite: "skeleton", color: "#e2e8f0", hp: 22 + floor * 6, atk: 6 + floor, def: 2, xp: 16, speed: 1.75 }
         ];
         if (floor >= 3) {
           types.push({ name: "深淵騎士", sprite: "knight", color: "#e0485a", hp: 34 + floor * 7, atk: 9 + floor, def: 3, xp: 26, speed: 1.9 });
@@ -1073,10 +1003,10 @@
 
       function performAttack() {
         if (gameState !== "playing" || player.atkCd > 0) return;
-        player.atkCd = 0.28;
+        player.atkCd = 0.26;
         const angle = Math.atan2(player.facingY, player.facingX);
-        slashes.push({ x: player.x, y: player.y, angle, life: 0.16, maxLife: 0.16 });
-        playTone(260, 0.08, "sawtooth", 0.05);
+        slashes.push({ x: player.x, y: player.y, angle, life: 0.14, maxLife: 0.14 });
+        playTone(280, 0.08, "sawtooth", 0.05);
 
         let hitAny = false;
         for (let i = enemies.length - 1; i >= 0; i--) {
@@ -1084,18 +1014,18 @@
           const dx = e.x - player.x;
           const dy = e.y - player.y;
           const dist = Math.hypot(dx, dy);
-          if (dist <= 1.45) {
+          if (dist <= 1.48) {
             const dot = (dx / (dist || 1)) * player.facingX + (dy / (dist || 1)) * player.facingY;
             if (dot > -0.25 || dist < 0.85) {
               hitAny = true;
               const dmg = Math.max(1, player.atk - e.def + randInt(-1, 2));
               e.hp -= dmg;
               e.flash = 0.14;
-              const push = 4.2;
+              const push = 4.4;
               e.kx += (dx / (dist || 1)) * push;
               e.ky += (dy / (dist || 1)) * push;
               addFloatText(e.x, e.y - 0.3, `-${dmg}`, "#ffd166");
-              spawnParticles(e.x, e.y, "#ffd166", 7);
+              spawnParticles(e.x, e.y, "#7dd3fc", 7);
 
               if (e.hp <= 0) {
                 spawnParticles(e.x, e.y, e.color, 14);
@@ -1126,7 +1056,7 @@
           player.atk += 2;
           player.def += 1;
           playTone(660, 0.15, "sine", 0.07);
-          addLog(`🎉 升級了！現在是 LV.${player.lv}（生命全滿，ATK+2，DEF+1）`, "log-gold");
+          addLog(`升級了！現在是 LV.${player.lv}（生命全滿，ATK+2，DEF+1）`, "log-gold");
           addFloatText(player.x, player.y - 0.4, "LV UP!", "#f7c948");
           spawnParticles(player.x, player.y, "#f7c948", 18);
         }
@@ -1179,7 +1109,7 @@
           player.dustTimer -= dt;
           if (player.dustTimer <= 0) {
             player.dustTimer = 0.14;
-            spawnParticles(player.x - mx * 0.25, player.y + 0.34, "#8a7da3", 2, 0.35);
+            spawnParticles(player.x - mx * 0.25, player.y + 0.34, "#718096", 2, 0.32);
           }
           computeFOV();
         } else {
@@ -1195,8 +1125,8 @@
               const heal = Math.min(player.maxHp - player.hp, 12 + floor * 2);
               player.hp += heal;
               addLog(`喝下了${item.name}，恢復 ${heal} HP！`, "log-good");
-              addFloatText(player.x, player.y - 0.3, `+${heal}`, "#4fd18b");
-              spawnParticles(item.x, item.y, "#4fd18b", 10);
+              addFloatText(player.x, player.y - 0.3, `+${heal}`, "#34d399");
+              spawnParticles(item.x, item.y, "#34d399", 10);
             } else if (item.type === "gold") {
               player.gold += item.val;
               addLog(`拾取了 ${item.val} 金幣！`, "log-gold");
@@ -1225,7 +1155,7 @@
           floor++;
           playTone(330, 0.1, "sine", 0.06);
           setTimeout(() => playTone(440, 0.12, "sine", 0.06), 80);
-          addLog(`你踏入深淵傳送門，來到了第 ${floor} 層！`, "log-gold");
+          addLog(`踏入傳送法陣，前往第 ${floor} 層石殿！`, "log-gold");
           generateFloor();
           updateUI();
           return;
@@ -1285,7 +1215,7 @@
       }
 
       function drawShadow(cx, cy, w) {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.fillStyle = "rgba(8, 10, 16, 0.45)";
         ctx.beginPath();
         ctx.ellipse(cx, cy, w, Math.max(2, w * 0.32), 0, 0, Math.PI * 2);
         ctx.fill();
@@ -1294,46 +1224,25 @@
       function drawStairsPortal() {
         const sx = offsetX + stairsPos.x * TILE;
         const sy = offsetY + stairsPos.y * TILE;
-        const pulse = Math.sin(animClock * 4) * 0.15 + 0.85;
-        const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, TILE * 1.1 * pulse);
-        g.addColorStop(0, "rgba(247, 201, 72, 0.68)");
-        g.addColorStop(0.55, "rgba(167, 139, 250, 0.28)");
-        g.addColorStop(1, "rgba(247, 201, 72, 0)");
+        const pulse = Math.sin(animClock * 4) * 0.1 + 0.9;
+        const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, TILE * 1.15 * pulse);
+        g.addColorStop(0, "rgba(56, 189, 248, 0.6)");
+        g.addColorStop(0.55, "rgba(247, 201, 72, 0.25)");
+        g.addColorStop(1, "rgba(56, 189, 248, 0)");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(sx, sy, TILE * 1.1, 0, Math.PI * 2);
+        ctx.arc(sx, sy, TILE * 1.15, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "#171124";
+        ctx.fillStyle = "#0e1320";
         ctx.beginPath();
         ctx.arc(sx, sy, TILE * 0.36, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#f7c948";
+        ctx.strokeStyle = "#7dd3fc";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(sx, sy, TILE * 0.26 * pulse, animClock * 2.2, animClock * 2.2 + Math.PI * 1.45);
+        ctx.arc(sx, sy, TILE * 0.27 * pulse, animClock * 2.5, animClock * 2.5 + Math.PI * 1.5);
         ctx.stroke();
-      }
-
-      function drawTorch(t) {
-        if (!visible[t.y][t.x]) return;
-        const tx = offsetX + t.x * TILE + Math.floor(TILE / 2);
-        const ty = offsetY + t.y * TILE + Math.floor(TILE * 0.56);
-        const flicker = Math.sin(animClock * 11 + t.phase) * 0.14 + 0.86;
-
-        const grad = ctx.createRadialGradient(tx, ty, 2, tx, ty, TILE * 2.6 * flicker);
-        grad.addColorStop(0, "rgba(255, 185, 78, 0.38)");
-        grad.addColorStop(0.5, "rgba(255, 118, 28, 0.12)");
-        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(tx - TILE * 2.7, ty - TILE * 2.7, TILE * 5.4, TILE * 5.4);
-
-        ctx.fillStyle = "#5c3a21";
-        ctx.fillRect(tx - 2, ty, 4, Math.max(6, Math.floor(TILE * 0.26)));
-        ctx.fillStyle = "#ff7b00";
-        ctx.fillRect(tx - 3, ty - 4, 6, 5);
-        ctx.fillStyle = "#ffe066";
-        ctx.fillRect(tx - 1, ty - 3 - Math.round(flicker * 2), 3, 4);
       }
 
       function drawAnimatedSprite(sprite, cx, cy, size, flip, tilt = 0, squashX = 1, squashY = 1) {
@@ -1360,7 +1269,7 @@
           if (shakeTime <= 0) shakeMag = 0;
         }
 
-        ctx.fillStyle = "#0b0812";
+        ctx.fillStyle = "#0c0d14";
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
         if (!explored || explored.length === 0) {
@@ -1372,52 +1281,43 @@
         ctx.translate(sx, sy);
         ctx.imageSmoothingEnabled = false;
 
-        // 1. 貼上天然不規則岩壁洞窟背景
+        // 1. 貼上 Wizard of Legend 風格 2.5D 冷調石殿
         ctx.drawImage(mapCanvas, offsetX, offsetY, MAP_W * TILE, MAP_H * TILE);
 
-        // 2. 自然散落的 32×32 像素裝飾（含隨機縮放與翻轉）
+        // 2. 俐落建築擺設（火盆、紅旗、石柱、木箱）
         for (const d of decor) {
           const tx = Math.floor(d.x), ty = Math.floor(d.y);
           if (!explored[ty] || !explored[ty][tx]) continue;
           const cx = offsetX + d.x * TILE;
           const cy = offsetY + d.y * TILE;
-          const size = TILE * d.scale;
-
           if (d.glow && visible[ty][tx]) {
-            const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, size * 1.45);
-            g.addColorStop(0, d.glow + "40");
+            const flicker = Math.sin(animClock * 10 + d.x) * 0.12 + 0.88;
+            const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, TILE * 2.1 * flicker);
+            g.addColorStop(0, "rgba(251, 146, 60, 0.35)");
             g.addColorStop(1, "rgba(0,0,0,0)");
             ctx.fillStyle = g;
-            ctx.fillRect(cx - size * 1.5, cy - size * 1.5, size * 3, size * 3);
+            ctx.fillRect(cx - TILE * 2.2, cy - TILE * 2.2, TILE * 4.4, TILE * 4.4);
           }
-
-          ctx.save();
-          ctx.translate(cx, cy);
-          if (d.flip) ctx.scale(-1, 1);
-          ctx.drawImage(getDecor32(d.type), -size / 2, -size / 2, size, size);
-          ctx.restore();
+          ctx.drawImage(getDecor32(d.type), cx - TILE / 2, cy - TILE / 2, TILE, TILE);
         }
 
-        // 3. 發光漩渦入口
+        // 3. 傳送法陣
         drawStairsPortal();
 
-        // 4. 柔和迷霧
+        // 4. 柔和光場迷霧
         const pLightX = offsetX + player.x * TILE;
         const pLightY = offsetY + player.y * TILE;
         const fogGrad = ctx.createRadialGradient(
-          pLightX, pLightY, TILE * 2.8,
-          pLightX, pLightY, TILE * (FOV_RADIUS + 2.2)
+          pLightX, pLightY, TILE * 3.4,
+          pLightX, pLightY, TILE * (FOV_RADIUS + 2.6)
         );
-        fogGrad.addColorStop(0, "rgba(11, 8, 18, 0)");
-        fogGrad.addColorStop(0.55, "rgba(11, 8, 18, 0.3)");
-        fogGrad.addColorStop(1, "rgba(11, 8, 18, 0.86)");
+        fogGrad.addColorStop(0, "rgba(12, 13, 20, 0)");
+        fogGrad.addColorStop(0.6, "rgba(12, 13, 20, 0.25)");
+        fogGrad.addColorStop(1, "rgba(12, 13, 20, 0.78)");
         ctx.fillStyle = fogGrad;
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
-        // 5. 壁掛火把與暖光
-        for (const t of torches) drawTorch(t);
-
-        // 6. 物品
+        // 5. 物品
         for (const i of items) {
           const tx = Math.floor(i.x), ty = Math.floor(i.y);
           if (!visible[ty] || !visible[ty][tx]) continue;
@@ -1428,7 +1328,7 @@
           ctx.drawImage(getSprite(i.type), ix, iy + bob, TILE, TILE);
         }
 
-        // 7. 敵人
+        // 6. 敵人
         for (const e of enemies) {
           const tx = Math.floor(e.x), ty = Math.floor(e.y);
           if (!visible[ty] || !visible[ty][tx]) continue;
@@ -1444,13 +1344,13 @@
           drawAnimatedSprite(getSprite(e.sprite, e.flash > 0), cx, cy, TILE, e.flip, tilt, sqX, sqY);
 
           const ratio = Math.max(0, e.hp / e.maxHp);
-          ctx.fillStyle = "#2b0f14";
+          ctx.fillStyle = "#1f1218";
           ctx.fillRect(cx - TILE / 2 + 3, cy - TILE / 2 - 4, TILE - 6, 3);
           ctx.fillStyle = "#ff4d6d";
           ctx.fillRect(cx - TILE / 2 + 3, cy - TILE / 2 - 4, Math.ceil((TILE - 6) * ratio), 3);
         }
 
-        // 8. 主角（3 幀跑步動畫）
+        // 7. 主角
         let playerFrame = "player_idle";
         let runBob = Math.sin(animClock * 4) * (TILE * 0.025);
         let runTilt = 0;
@@ -1465,7 +1365,7 @@
         drawShadow(pcx, offsetY + (player.y + 0.36) * TILE, TILE * 0.3);
         drawAnimatedSprite(getSprite(playerFrame, player.flash > 0), pcx, pcy, TILE, player.flip, runTilt);
 
-        // 9. 揮劍半月斬擊特效
+        // 8. 俐落的藍白弧形斬擊（WoL 奧術刀光感）
         for (let i = slashes.length - 1; i >= 0; i--) {
           const s = slashes[i];
           s.life -= dt;
@@ -1474,16 +1374,21 @@
           const syp = offsetY + s.y * TILE;
           ctx.save();
           ctx.globalAlpha = alpha;
-          ctx.strokeStyle = "#fff0b3";
-          ctx.lineWidth = Math.max(3, TILE * 0.16);
+          ctx.strokeStyle = "#7dd3fc";
+          ctx.lineWidth = Math.max(4, TILE * 0.18);
           ctx.beginPath();
-          ctx.arc(sxp, syp, TILE * 0.95, s.angle - 1.05, s.angle + 1.05);
+          ctx.arc(sxp, syp, TILE * 0.96, s.angle - 1.1, s.angle + 1.1);
+          ctx.stroke();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = Math.max(2, TILE * 0.07);
+          ctx.beginPath();
+          ctx.arc(sxp, syp, TILE * 0.96, s.angle - 0.95, s.angle + 0.95);
           ctx.stroke();
           ctx.restore();
           if (s.life <= 0) slashes.splice(i, 1);
         }
 
-        // 10. 粒子特效
+        // 9. 粒子特效
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx * dt;
@@ -1497,7 +1402,7 @@
           if (p.life <= 0) particles.splice(i, 1);
         }
 
-        // 11. 漂浮傷害數字
+        // 10. 漂浮傷害數字
         ctx.font = `bold ${Math.max(11, Math.floor(TILE * 0.48))}px 'Courier New', monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -1516,26 +1421,16 @@
 
         ctx.restore();
 
-        // 12. 漂浮像素微塵
+        // 11. 漂浮微塵
         for (const m of dustMotes) {
           m.x += m.vx * dt;
           m.y += m.vy * dt;
           if (m.y < -10) { m.y = window.innerHeight + 10; m.x = Math.random() * window.innerWidth; }
           if (m.x < -10) m.x = window.innerWidth + 10;
           if (m.x > window.innerWidth + 10) m.x = -10;
-          ctx.fillStyle = `rgba(255, 232, 185, ${m.a})`;
+          ctx.fillStyle = `rgba(226, 232, 240, ${m.a})`;
           ctx.fillRect(Math.floor(m.x), Math.floor(m.y), m.s, m.s);
         }
-
-        // 13. 暗角氛圍
-        const vig = ctx.createRadialGradient(
-          window.innerWidth / 2, window.innerHeight / 2, Math.min(window.innerWidth, window.innerHeight) * 0.36,
-          window.innerWidth / 2, window.innerHeight / 2, Math.max(window.innerWidth, window.innerHeight) * 0.74
-        );
-        vig.addColorStop(0, "rgba(0, 0, 0, 0)");
-        vig.addColorStop(1, "rgba(4, 3, 8, 0.54)");
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
         requestAnimationFrame(render);
       }
