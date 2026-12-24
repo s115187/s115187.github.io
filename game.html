@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
-  <title>深淵地牢 Abyss Dungeon (Wizard of Legend 風格重繪版)</title>
+  <title>深淵地牢 Abyss Dungeon (64×64 高細節地牢版)</title>
   <style>
     :root {
-      --bg: #0c0d14;
-      --panel: rgba(14, 17, 26, 0.9);
+      --bg: #0a0b11;
+      --panel: rgba(14, 17, 26, 0.92);
       --border: #4a5568;
       --text: #eef2f7;
       --muted: #9aa5b4;
@@ -251,7 +251,7 @@
     <div id="overlay-start" class="overlay">
       <h1>深淵地牢</h1>
       <p>
-        <b>Wizard of Legend 經典石殿像素風</b><br>
+        <b>64×64 高細節地牢・受擊頓幀與符文石陣</b><br>
         <b>WASD / 方向鍵</b> 8 方向自由奔跑<br>
         <b>空白鍵 / 滑鼠左鍵</b> 揮劍斬擊｜<b>R</b> 重開
       </p>
@@ -267,11 +267,11 @@
 
   <script>
     (() => {
-      // ===== 遊戲常數 =====
+      // ===== 遊戲常數（64×64 高細節貼圖） =====
       const MAP_W = 28;
       const MAP_H = 17;
-      const PX = 32;
-      const FOV_RADIUS = 8.2;
+      const PX = 64;
+      const FOV_RADIUS = 8.4;
       const TILE_WALL = 0;
       const TILE_FLOOR = 1;
       const TILE_STAIRS = 2;
@@ -307,7 +307,7 @@
       // ===== 調色盤 =====
       const PAL = {
         ".": null,
-        "w": "#ffffff", "l": "#e2e8f0", "a": "#a0aec0", "m": "#718096", "d": "#2d3748", "k": "#0c0d14",
+        "w": "#ffffff", "l": "#e2e8f0", "a": "#a0aec0", "m": "#718096", "d": "#2d3748", "k": "#0a0b11",
         "g": "#f7c948", "y": "#fff3c4", "o": "#c9971a", "z": "#7a4b2a", "x": "#4d2d18", "Z": "#a66e3f",
         "r": "#e0485a", "R": "#9e1f33", "p": "#ff9eb0",
         "b": "#3b82f6", "B": "#1e40af", "c": "#7dd3fc", "C": "#a78bfa", "v": "#6d28d9", "V": "#38bdf8",
@@ -529,7 +529,7 @@
         const sctx = c.getContext("2d");
 
         if (!flash) {
-          sctx.fillStyle = "#0c0d14";
+          sctx.fillStyle = "#0a0b11";
           for (let y = 0; y < 16; y++) {
             for (let x = 0; x < 16; x++) {
               if (!PAL[data[y][x]]) continue;
@@ -553,79 +553,115 @@
         return c;
       }
 
-      // ===== 32×32 Wizard of Legend 風格俐落建築裝飾 =====
+      // ===== 64×64 高細節地牢建築裝飾 =====
       const decorCache = {};
-      function getDecor32(type) {
+      function getDecor64(type) {
         if (decorCache[type]) return decorCache[type];
         const c = document.createElement("canvas");
-        c.width = 32;
-        c.height = 32;
+        c.width = 64;
+        c.height = 64;
         const g = c.getContext("2d");
 
         if (type === "brazier") {
-          // 古典石座火盆（WoL 標誌性元素）
-          g.fillStyle = "rgba(0,0,0,0.4)";
-          g.fillRect(7, 25, 18, 4);
-          g.fillStyle = "#1f2433";
-          g.fillRect(8, 22, 16, 5);
-          g.fillStyle = "#363e54";
-          g.fillRect(10, 15, 12, 8);
-          g.fillStyle = "#566280";
-          g.fillRect(11, 16, 4, 6);
-          g.fillStyle = "#262c3d";
-          g.fillRect(7, 13, 18, 4);
-          g.fillStyle = "#6c7a9c";
-          g.fillRect(8, 13, 16, 2);
-          // 火焰底座
-          g.fillStyle = "#ea580c";
-          g.fillRect(10, 8, 12, 6);
+          // 底座陰影
+          g.fillStyle = "rgba(0,0,0,0.45)";
+          g.fillRect(14, 50, 36, 8);
+          // 多層石雕基座
+          g.fillStyle = "#191e2c";
+          g.fillRect(16, 44, 32, 10);
+          g.fillStyle = "#2d354a";
+          g.fillRect(18, 42, 28, 6);
+          g.fillStyle = "#485473";
+          g.fillRect(20, 42, 24, 2);
+          // 立柱
+          g.fillStyle = "#22293b";
+          g.fillRect(22, 28, 20, 16);
+          g.fillStyle = "#3c4763";
+          g.fillRect(24, 28, 8, 16);
+          g.fillStyle = "#5a688d";
+          g.fillRect(24, 29, 3, 14);
+          // 鐵盆
+          g.fillStyle = "#171a24";
+          g.fillRect(12, 22, 40, 8);
+          g.fillStyle = "#384157";
+          g.fillRect(14, 23, 36, 5);
+          g.fillStyle = "#6e7d9f";
+          g.fillRect(16, 22, 32, 2);
+          // 火焰核心（會在 render 中加暖光呼吸）
+          g.fillStyle = "#c2410c";
+          g.fillRect(18, 14, 28, 9);
+          g.fillStyle = "#f97316";
+          g.fillRect(22, 10, 20, 12);
           g.fillStyle = "#facc15";
-          g.fillRect(12, 6, 8, 7);
+          g.fillRect(26, 8, 12, 12);
           g.fillStyle = "#fef9c3";
-          g.fillRect(14, 8, 4, 4);
+          g.fillRect(29, 11, 6, 7);
         } else if (type === "banner") {
-          // 深紅金邊垂掛旗幟（簡潔高對比）
-          g.fillStyle = "rgba(0,0,0,0.3)";
-          g.fillRect(10, 26, 12, 3);
-          g.fillStyle = "#92400e";
-          g.fillRect(8, 5, 16, 3);
+          g.fillStyle = "rgba(0,0,0,0.32)";
+          g.fillRect(20, 52, 24, 6);
+          // 橫桿與金飾
+          g.fillStyle = "#78350f";
+          g.fillRect(14, 10, 36, 6);
           g.fillStyle = "#f7c948";
-          g.fillRect(6, 5, 2, 3); g.fillRect(24, 5, 2, 3);
-          g.fillStyle = "#991b1b";
-          g.fillRect(10, 8, 12, 17);
+          g.fillRect(10, 9, 5, 8);
+          g.fillRect(49, 9, 5, 8);
+          // 布面陰影與高光
+          g.fillStyle = "#7f1d1d";
+          g.fillRect(19, 16, 26, 34);
+          g.fillStyle = "#b91c1c";
+          g.fillRect(21, 16, 11, 32);
           g.fillStyle = "#dc2626";
-          g.fillRect(11, 8, 5, 16);
+          g.fillRect(22, 16, 5, 30);
+          // 金色紋章
           g.fillStyle = "#f7c948";
-          g.fillRect(15, 11, 2, 8); g.fillRect(13, 14, 6, 2);
+          g.fillRect(30, 22, 4, 18);
+          g.fillRect(25, 29, 14, 4);
+          g.fillStyle = "#fef08a";
+          g.fillRect(31, 24, 2, 6);
+          // 下擺金邊
+          g.fillRect(19, 48, 26, 3);
         } else if (type === "pillar") {
-          // 破損石柱
-          g.fillStyle = "rgba(0,0,0,0.4)";
-          g.fillRect(7, 25, 18, 4);
-          g.fillStyle = "#282f42";
-          g.fillRect(9, 10, 14, 17);
-          g.fillStyle = "#3c4661";
-          g.fillRect(10, 10, 8, 16);
-          g.fillStyle = "#5b698a";
-          g.fillRect(9, 8, 14, 4);
-          g.fillRect(8, 24, 16, 3);
-          g.fillStyle = "#7e8eb5";
-          g.fillRect(10, 8, 12, 1);
-          g.fillStyle = "#161a26";
-          g.fillRect(16, 15, 5, 2);
+          g.fillStyle = "rgba(0,0,0,0.45)";
+          g.fillRect(14, 49, 36, 9);
+          // 柱身與凹槽
+          g.fillStyle = "#202636";
+          g.fillRect(18, 18, 28, 34);
+          g.fillStyle = "#313b52";
+          g.fillRect(20, 18, 14, 34);
+          g.fillStyle = "#161b26";
+          g.fillRect(26, 20, 3, 28);
+          g.fillRect(36, 20, 3, 28);
+          // 頂蓋斜角高光
+          g.fillStyle = "#485575";
+          g.fillRect(16, 12, 32, 8);
+          g.fillStyle = "#798bb5";
+          g.fillRect(18, 12, 28, 3);
+          // 裂縫細節
+          g.fillStyle = "#111520";
+          g.fillRect(30, 26, 12, 3);
+          g.fillRect(38, 29, 4, 8);
+          // 基座
+          g.fillStyle = "#3b4661";
+          g.fillRect(15, 48, 34, 6);
+          g.fillStyle = "#5f6f94";
+          g.fillRect(16, 48, 32, 2);
         } else if (type === "crate") {
-          // 俐落木箱
-          g.fillStyle = "rgba(0,0,0,0.4)";
-          g.fillRect(7, 25, 18, 4);
+          g.fillStyle = "rgba(0,0,0,0.42)";
+          g.fillRect(14, 49, 36, 8);
+          g.fillStyle = "#3b231d";
+          g.fillRect(16, 22, 32, 30);
+          g.fillStyle = "#5d3b31";
+          g.fillRect(18, 24, 28, 26);
+          g.fillStyle = "#7c5245";
+          g.fillRect(18, 24, 28, 5);
+          // 木板縫與鐵釘
           g.fillStyle = "#3e2723";
-          g.fillRect(8, 12, 16, 15);
-          g.fillStyle = "#6d4c41";
-          g.fillRect(9, 13, 14, 13);
-          g.fillStyle = "#8d6e63";
-          g.fillRect(9, 13, 14, 2);
-          g.fillStyle = "#4e342e";
-          g.fillRect(9, 19, 14, 2);
-          g.fillRect(11, 14, 2, 11);
-          g.fillRect(19, 14, 2, 11);
+          g.fillRect(18, 36, 28, 3);
+          g.fillRect(22, 24, 4, 26);
+          g.fillRect(38, 24, 4, 26);
+          g.fillStyle = "#94a3b8";
+          g.fillRect(23, 26, 2, 2); g.fillRect(39, 26, 2, 2);
+          g.fillRect(23, 46, 2, 2); g.fillRect(39, 46, 2, 2);
         }
         decorCache[type] = c;
         return c;
@@ -669,6 +705,7 @@
       let map = [];
       let visible = [];
       let explored = [];
+      let rooms = [];
       let enemies = [];
       let items = [];
       let decor = [];
@@ -681,6 +718,7 @@
       let kills = 0;
       let shakeTime = 0;
       let shakeMag = 0;
+      let hitstop = 0;
       let lastTime = performance.now();
       let animClock = 0;
       let stairsPos = { x: 0, y: 0 };
@@ -712,50 +750,66 @@
         return map[ty][tx] === TILE_WALL;
       }
 
-      // ===== 繪製《Wizard of Legend》一代經典 2.5D 冷調石殿 =====
-      function bakeWoLDungeon() {
+      // ===== 繪製 64×64 高細節地牢（變體地磚 + 2.5D 立體牆 + 符文石陣 + 垂藤） =====
+      function bakeHighDetailDungeon64() {
         const g = mapCtx;
-        g.fillStyle = "#0c0d14";
+        g.fillStyle = "#0a0b11";
         g.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
 
         for (let y = 0; y < MAP_H; y++) {
           for (let x = 0; x < MAP_W; x++) {
             const px = x * PX;
             const py = y * PX;
+            const hash = (x * 73 + y * 139 + floor * 17) % 100;
 
             if (!isWall(x, y)) {
-              // 1. 清爽大面積冷調石板地（WoL 經典低對比平整色階，絕不雜亂）
-              const v = (x * 13 + y * 29) % 11;
-              g.fillStyle = v === 0 ? "#282f40" : v < 4 ? "#232938" : "#252c3c";
+              // 1. 4 種冷調石板底色變體
+              const baseColors = ["#242a3a", "#212736", "#272e3f", "#232837"];
+              g.fillStyle = baseColors[hash % 4];
               g.fillRect(px, py, PX, PX);
 
-              // 極簡 1px 淡暗石縫（僅暗示結構，不搶戲）
-              g.fillStyle = "rgba(12, 13, 20, 0.28)";
-              g.fillRect(px, py + PX - 1, PX, 1);
-              g.fillRect(px + PX - 1, py, 1, PX);
+              // 子石板分割與細微倒角
+              g.fillStyle = "rgba(10, 12, 18, 0.34)";
+              g.fillRect(px, py + PX - 2, PX, 2);
+              g.fillRect(px + PX - 2, py, 2, PX);
 
-              // 偶爾點綴一筆極淡斜向高光或小石裂
-              if ((x * 7 + y * 19) % 17 === 0) {
-                g.fillStyle = "#181d29";
-                g.fillRect(px + 6, py + 12, 10, 2);
-                g.fillRect(px + 14, py + 14, 2, 6);
-              } else if ((x * 11 + y * 23) % 19 === 0) {
-                g.fillStyle = "rgba(110, 128, 168, 0.14)";
-                g.fillRect(px + 4, py + 4, 8, 2);
+              g.fillStyle = "rgba(140, 160, 200, 0.08)";
+              g.fillRect(px + 2, py + 2, PX - 4, 2);
+              g.fillRect(px + 2, py + 2, 2, PX - 4);
+
+              // 2. 細節變體（十字接縫、裂紋、微青苔）
+              if (hash % 5 === 0) {
+                g.fillStyle = "rgba(12, 14, 22, 0.25)";
+                g.fillRect(px, py + 31, PX, 2);
+                g.fillRect(px + 31, py, 2, 32);
+              }
+              if (hash < 22) {
+                g.fillStyle = "#151924";
+                g.fillRect(px + 12, py + 18, 16, 2);
+                g.fillRect(px + 26, py + 20, 2, 12);
+                g.fillRect(px + 28, py + 26, 10, 2);
+              } else if (hash > 82) {
+                // 細微青苔點綴
+                g.fillStyle = "#1f4d3a";
+                g.fillRect(px + 8, py + 44, 12, 6);
+                g.fillStyle = "#2d6a4f";
+                g.fillRect(px + 10, py + 44, 6, 3);
               }
 
-              // 2. 緊貼牆面的硬邊環境遮蔽陰影（AO）— 立刻拉出 2.5D 深度感！
+              // 3. 緊貼牆面的多層硬邊 AO 陰影
               if (isWall(x, y - 1)) {
-                g.fillStyle = "rgba(8, 10, 16, 0.45)";
-                g.fillRect(px, py, PX, 8);
+                g.fillStyle = "rgba(6, 8, 14, 0.55)";
+                g.fillRect(px, py, PX, 10);
+                g.fillStyle = "rgba(6, 8, 14, 0.25)";
+                g.fillRect(px, py + 10, PX, 8);
               }
               if (isWall(x - 1, y)) {
-                g.fillStyle = "rgba(8, 10, 16, 0.28)";
-                g.fillRect(px, py, 5, PX);
+                g.fillStyle = "rgba(6, 8, 14, 0.34)";
+                g.fillRect(px, py, 8, PX);
               }
               if (isWall(x + 1, y)) {
-                g.fillStyle = "rgba(8, 10, 16, 0.28)";
-                g.fillRect(px + PX - 5, py, 5, PX);
+                g.fillStyle = "rgba(6, 8, 14, 0.34)";
+                g.fillRect(px + PX - 8, py, 8, PX);
               }
             } else {
               const southFloor = y + 1 < MAP_H && !isWall(x, y + 1);
@@ -764,40 +818,80 @@
               const eastFloor = x + 1 < MAP_W && !isWall(x + 1, y);
 
               if (southFloor) {
-                // 2.5D 立體牆面（Front Face）
-                g.fillStyle = "#10131e";
-                g.fillRect(px, py, PX, 8); // 頂部厚緣
-                g.fillStyle = "#5c6b8c";
-                g.fillRect(px, py + 7, PX, 2); // WoL 標誌性銳利亮灰藍稜線！
-
-                // 垂直石磚立面
-                g.fillStyle = "#2b3347";
-                g.fillRect(px, py + 9, PX, PX - 9);
-                g.fillStyle = "#364059";
-                g.fillRect(px + 2, py + 11, 12, 8);
-                g.fillRect(px + 17, py + 11, 13, 8);
-                g.fillRect(px + 9, py + 21, 14, 9);
-
-                // 深色磚縫與底部壓暗
-                g.fillStyle = "#171c29";
-                g.fillRect(px, py + 19, PX, 2);
-                g.fillRect(px + 14, py + 9, 2, 11);
-                g.fillRect(px + 7, py + 21, 2, 11);
-                g.fillRect(px + 23, py + 21, 2, 11);
+                // 2.5D 立體牆面（64px 高精度砌磚）
                 g.fillStyle = "#0e111a";
-                g.fillRect(px, py + PX - 2, PX, 2);
+                g.fillRect(px, py, PX, 14);
+                // 銳利亮灰藍斜角稜線（Bevel）
+                g.fillStyle = "#627399";
+                g.fillRect(px, py + 12, PX, 4);
+                g.fillStyle = "#8aa0cc";
+                g.fillRect(px, py + 12, PX, 2);
+
+                // 石磚立面
+                g.fillStyle = "#283044";
+                g.fillRect(px, py + 16, PX, PX - 16);
+
+                // 兩排交錯高光石磚
+                g.fillStyle = "#36415c";
+                g.fillRect(px + 2, py + 19, 28, 17);
+                g.fillRect(px + 33, py + 19, 29, 17);
+                g.fillRect(px + 17, py + 39, 30, 19);
+                g.fillRect(px + 2, py + 39, 12, 19);
+                g.fillRect(px + 50, py + 39, 12, 19);
+
+                // 石磚上緣微亮面
+                g.fillStyle = "#49577a";
+                g.fillRect(px + 3, py + 19, 26, 2);
+                g.fillRect(px + 34, py + 19, 27, 2);
+                g.fillRect(px + 18, py + 39, 28, 2);
+
+                // 磚縫與底部壓暗
+                g.fillStyle = "#141824";
+                g.fillRect(px, py + 36, PX, 3);
+                g.fillRect(px + 30, py + 16, 3, 22);
+                g.fillRect(px + 14, py + 39, 3, 21);
+                g.fillRect(px + 47, py + 39, 3, 21);
+                g.fillStyle = "#0b0d14";
+                g.fillRect(px, py + PX - 4, PX, 4);
+
+                // 偶爾在牆面垂下幾縷青苔藤蔓
+                if (hash < 28) {
+                  const vx = px + 10 + (hash % 36);
+                  g.fillStyle = "#1e4d38";
+                  g.fillRect(vx, py + 14, 4, 24);
+                  g.fillRect(vx + 4, py + 14, 3, 14);
+                  g.fillStyle = "#2d6a4f";
+                  g.fillRect(vx + 1, py + 14, 2, 18);
+                }
               } else {
-                // 牆頂面（Top Cap）：深邃靛黑，只在靠近地面邊緣畫 2px 銳利亮邊
-                g.fillStyle = "#0f121c";
+                // 牆頂面
+                g.fillStyle = "#0e111a";
                 g.fillRect(px, py, PX, PX);
 
-                g.fillStyle = "#4d5a78";
-                if (northFloor) g.fillRect(px, py, PX, 2);
-                if (westFloor) g.fillRect(px, py, 2, PX);
-                if (eastFloor) g.fillRect(px + PX - 2, py, 2, PX);
+                g.fillStyle = "#536285";
+                if (northFloor) g.fillRect(px, py, PX, 3);
+                if (westFloor) g.fillRect(px, py, 3, PX);
+                if (eastFloor) g.fillRect(px + PX - 3, py, 3, PX);
               }
             }
           }
+        }
+
+        // 在大廳中央鑲嵌古典幾何符文石陣（提升畫面層次）
+        for (const r of rooms) {
+          if (r.w < 5 || r.h < 4) continue;
+          const cx = (r.cx + 0.5) * PX;
+          const cy = (r.cy + 0.5) * PX;
+          g.save();
+          g.strokeStyle = "rgba(120, 140, 180, 0.16)";
+          g.lineWidth = 3;
+          g.strokeRect(cx - PX * 1.15, cy - PX * 0.9, PX * 2.3, PX * 1.8);
+          g.strokeStyle = "rgba(247, 201, 72, 0.14)";
+          g.lineWidth = 2;
+          g.beginPath();
+          g.arc(cx, cy, PX * 0.72, 0, Math.PI * 2);
+          g.stroke();
+          g.restore();
         }
       }
 
@@ -835,6 +929,7 @@
       function initGame() {
         floor = 1;
         kills = 0;
+        hitstop = 0;
         heldKeys.clear();
         touchDir = null;
         logBox.innerHTML = "";
@@ -854,7 +949,7 @@
           lv: 1, xp: 0, nextXp: 20,
           gold: 0
         };
-        dustMotes = Array.from({ length: 18 }, () => ({
+        dustMotes = Array.from({ length: 20 }, () => ({
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
           s: 2,
@@ -866,11 +961,10 @@
         gameState = "playing";
         overlayStart.classList.add("hidden");
         overlayOver.classList.add("hidden");
-        addLog("已進入第 1 層冷調石殿！", "log-gold");
+        addLog("已進入第 1 層高細節石殿！", "log-gold");
         updateUI();
       }
 
-      // ===== 俐落的大廳與寬走廊（WoL 建築空間感） =====
       function carveRect(x, y, w, h) {
         for (let ty = y; ty < y + h; ty++) {
           for (let tx = x; tx < x + w; tx++) {
@@ -885,6 +979,7 @@
         map = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(TILE_WALL));
         visible = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(false));
         explored = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(false));
+        rooms = [];
         enemies = [];
         items = [];
         decor = [];
@@ -892,7 +987,6 @@
         particles = [];
         slashes = [];
 
-        const rooms = [];
         for (let i = 0; i < 40 && rooms.length < 5; i++) {
           const w = randInt(5, 7);
           const h = randInt(4, 6);
@@ -919,17 +1013,14 @@
         map[last.cy][last.cx] = TILE_STAIRS;
         stairsPos = { x: last.cx + 0.5, y: last.cy + 0.5 };
 
-        // 極度克制的對稱建築擺設：每個房間只在角落放少許火盆、旗幟、石柱或木箱
         for (const r of rooms) {
-          // 房間北牆掛旗幟或火盆
-          if (Math.random() < 0.7) {
+          if (Math.random() < 0.72) {
             decor.push({ x: r.x + 1.5, y: r.y + 0.35, type: "brazier", glow: "#fb923c" });
             if (r.w >= 6) decor.push({ x: r.x + r.w - 1.5, y: r.y + 0.35, type: "brazier", glow: "#fb923c" });
           } else {
             decor.push({ x: r.cx + 0.5, y: r.y + 0.1, type: "banner", glow: null });
           }
-
-          if (Math.random() < 0.45 && r !== rooms[0] && r !== last) {
+          if (Math.random() < 0.48 && r !== rooms[0] && r !== last) {
             decor.push({ x: r.x + 1.0, y: r.y + r.h - 0.8, type: Math.random() < 0.5 ? "pillar" : "crate", glow: null });
           }
         }
@@ -957,7 +1048,7 @@
           }
         }
 
-        bakeWoLDungeon();
+        bakeHighDetailDungeon64();
         computeFOV();
       }
 
@@ -1005,7 +1096,7 @@
         if (gameState !== "playing" || player.atkCd > 0) return;
         player.atkCd = 0.26;
         const angle = Math.atan2(player.facingY, player.facingX);
-        slashes.push({ x: player.x, y: player.y, angle, life: 0.14, maxLife: 0.14 });
+        slashes.push({ x: player.x, y: player.y, angle, life: 0.16, maxLife: 0.16 });
         playTone(280, 0.08, "sawtooth", 0.05);
 
         let hitAny = false;
@@ -1021,14 +1112,14 @@
               const dmg = Math.max(1, player.atk - e.def + randInt(-1, 2));
               e.hp -= dmg;
               e.flash = 0.14;
-              const push = 4.4;
+              const push = 4.6;
               e.kx += (dx / (dist || 1)) * push;
               e.ky += (dy / (dist || 1)) * push;
               addFloatText(e.x, e.y - 0.3, `-${dmg}`, "#ffd166");
-              spawnParticles(e.x, e.y, "#7dd3fc", 7);
+              spawnParticles(e.x, e.y, "#7dd3fc", 8, 1.2);
 
               if (e.hp <= 0) {
-                spawnParticles(e.x, e.y, e.color, 14);
+                spawnParticles(e.x, e.y, e.color, 16, 1.3);
                 kills++;
                 gainXp(e.xp);
                 const g = randInt(3, 8) + floor * 2;
@@ -1040,7 +1131,8 @@
           }
         }
         if (hitAny) {
-          triggerShake(4, 0.09);
+          hitstop = 0.045; // 俐落受擊頓幀
+          triggerShake(5, 0.1);
           updateUI();
         }
       }
@@ -1074,6 +1166,7 @@
 
       function update(dt) {
         if (gameState !== "playing") return;
+        if (hitstop > 0) { hitstop -= dt; return; }
 
         if (player.atkCd > 0) player.atkCd -= dt;
         if (player.invuln > 0) player.invuln -= dt;
@@ -1225,13 +1318,13 @@
         const sx = offsetX + stairsPos.x * TILE;
         const sy = offsetY + stairsPos.y * TILE;
         const pulse = Math.sin(animClock * 4) * 0.1 + 0.9;
-        const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, TILE * 1.15 * pulse);
-        g.addColorStop(0, "rgba(56, 189, 248, 0.6)");
-        g.addColorStop(0.55, "rgba(247, 201, 72, 0.25)");
+        const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, TILE * 1.18 * pulse);
+        g.addColorStop(0, "rgba(56, 189, 248, 0.65)");
+        g.addColorStop(0.55, "rgba(247, 201, 72, 0.28)");
         g.addColorStop(1, "rgba(56, 189, 248, 0)");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(sx, sy, TILE * 1.15, 0, Math.PI * 2);
+        ctx.arc(sx, sy, TILE * 1.18, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "#0e1320";
@@ -1269,7 +1362,7 @@
           if (shakeTime <= 0) shakeMag = 0;
         }
 
-        ctx.fillStyle = "#0c0d14";
+        ctx.fillStyle = "#0a0b11";
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
         if (!explored || explored.length === 0) {
@@ -1281,10 +1374,10 @@
         ctx.translate(sx, sy);
         ctx.imageSmoothingEnabled = false;
 
-        // 1. 貼上 Wizard of Legend 風格 2.5D 冷調石殿
+        // 1. 貼上 64×64 高細節地牢背景
         ctx.drawImage(mapCanvas, offsetX, offsetY, MAP_W * TILE, MAP_H * TILE);
 
-        // 2. 俐落建築擺設（火盆、紅旗、石柱、木箱）
+        // 2. 64×64 建築擺設（火盆、紅旗、石柱、木箱）
         for (const d of decor) {
           const tx = Math.floor(d.x), ty = Math.floor(d.y);
           if (!explored[ty] || !explored[ty][tx]) continue;
@@ -1292,13 +1385,13 @@
           const cy = offsetY + d.y * TILE;
           if (d.glow && visible[ty][tx]) {
             const flicker = Math.sin(animClock * 10 + d.x) * 0.12 + 0.88;
-            const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, TILE * 2.1 * flicker);
-            g.addColorStop(0, "rgba(251, 146, 60, 0.35)");
+            const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, TILE * 2.2 * flicker);
+            g.addColorStop(0, "rgba(251, 146, 60, 0.36)");
             g.addColorStop(1, "rgba(0,0,0,0)");
             ctx.fillStyle = g;
-            ctx.fillRect(cx - TILE * 2.2, cy - TILE * 2.2, TILE * 4.4, TILE * 4.4);
+            ctx.fillRect(cx - TILE * 2.3, cy - TILE * 2.3, TILE * 4.6, TILE * 4.6);
           }
-          ctx.drawImage(getDecor32(d.type), cx - TILE / 2, cy - TILE / 2, TILE, TILE);
+          ctx.drawImage(getDecor64(d.type), cx - TILE / 2, cy - TILE / 2, TILE, TILE);
         }
 
         // 3. 傳送法陣
@@ -1308,12 +1401,12 @@
         const pLightX = offsetX + player.x * TILE;
         const pLightY = offsetY + player.y * TILE;
         const fogGrad = ctx.createRadialGradient(
-          pLightX, pLightY, TILE * 3.4,
+          pLightX, pLightY, TILE * 3.5,
           pLightX, pLightY, TILE * (FOV_RADIUS + 2.6)
         );
-        fogGrad.addColorStop(0, "rgba(12, 13, 20, 0)");
-        fogGrad.addColorStop(0.6, "rgba(12, 13, 20, 0.25)");
-        fogGrad.addColorStop(1, "rgba(12, 13, 20, 0.78)");
+        fogGrad.addColorStop(0, "rgba(10, 11, 17, 0)");
+        fogGrad.addColorStop(0.6, "rgba(10, 11, 17, 0.25)");
+        fogGrad.addColorStop(1, "rgba(10, 11, 17, 0.78)");
         ctx.fillStyle = fogGrad;
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
@@ -1365,7 +1458,7 @@
         drawShadow(pcx, offsetY + (player.y + 0.36) * TILE, TILE * 0.3);
         drawAnimatedSprite(getSprite(playerFrame, player.flash > 0), pcx, pcy, TILE, player.flip, runTilt);
 
-        // 8. 俐落的藍白弧形斬擊（WoL 奧術刀光感）
+        // 8. 雙層拖尾奧術刀光
         for (let i = slashes.length - 1; i >= 0; i--) {
           const s = slashes[i];
           s.life -= dt;
@@ -1373,16 +1466,17 @@
           const sxp = offsetX + s.x * TILE;
           const syp = offsetY + s.y * TILE;
           ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.strokeStyle = "#7dd3fc";
-          ctx.lineWidth = Math.max(4, TILE * 0.18);
+          ctx.globalAlpha = alpha * 0.6;
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = Math.max(6, TILE * 0.24);
           ctx.beginPath();
-          ctx.arc(sxp, syp, TILE * 0.96, s.angle - 1.1, s.angle + 1.1);
+          ctx.arc(sxp, syp, TILE * 0.96, s.angle - 1.2, s.angle + 1.2);
           ctx.stroke();
+          ctx.globalAlpha = alpha;
           ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = Math.max(2, TILE * 0.07);
+          ctx.lineWidth = Math.max(2, TILE * 0.08);
           ctx.beginPath();
-          ctx.arc(sxp, syp, TILE * 0.96, s.angle - 0.95, s.angle + 0.95);
+          ctx.arc(sxp, syp, TILE * 0.96, s.angle - 1.0, s.angle + 1.0);
           ctx.stroke();
           ctx.restore();
           if (s.life <= 0) slashes.splice(i, 1);
