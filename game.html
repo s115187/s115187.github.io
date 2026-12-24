@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
-  <title>深淵地牢 Abyss Dungeon (鋸齒岩壁版)</title>
+  <title>深淵地牢 Abyss Dungeon (精緻洞窟版)</title>
   <style>
     :root {
-      --bg: #0e0a15;
-      --panel: rgba(18, 14, 26, 0.88);
-      --border: #635382;
+      --bg: #0c0913;
+      --panel: rgba(16, 12, 24, 0.86);
+      --border: #5a4a78;
       --text: #f3effa;
       --muted: #a69db8;
       --accent: #f7c948;
@@ -45,8 +45,6 @@
       display: block;
       width: 100%;
       height: 100%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
     }
 
     header {
@@ -61,9 +59,11 @@
       flex-wrap: wrap;
       gap: 8px;
       background: var(--panel);
-      border: 2px solid var(--border);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
       padding: 7px 14px;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
     }
 
     .title {
@@ -71,7 +71,7 @@
       font-weight: 700;
       color: var(--accent);
       letter-spacing: 1px;
-      text-shadow: 2px 2px 0 #000;
+      text-shadow: 0 2px 6px rgba(247, 201, 72, 0.35);
     }
 
     .stats {
@@ -82,9 +82,10 @@
     }
 
     .stat {
-      background: rgba(10, 8, 16, 0.85);
-      border: 2px solid #352b4a;
-      padding: 2px 8px;
+      background: rgba(10, 8, 16, 0.78);
+      border: 1px solid #3c3054;
+      border-radius: 4px;
+      padding: 2px 9px;
     }
 
     .stat.hp { color: #ff8f99; border-color: #702a38; }
@@ -100,11 +101,13 @@
       max-height: 104px;
       overflow-y: auto;
       background: var(--panel);
-      border: 2px solid var(--border);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
       padding: 8px 12px;
       font-size: 0.8rem;
       line-height: 1.45;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
     }
 
     .log-line { color: var(--muted); }
@@ -127,7 +130,7 @@
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: radial-gradient(circle at center, rgba(30, 23, 46, 0.92), rgba(8, 6, 12, 0.97));
+      background: radial-gradient(circle at center, rgba(30, 23, 46, 0.9), rgba(8, 6, 12, 0.96));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -142,9 +145,9 @@
     .overlay h1 {
       margin: 0;
       color: var(--accent);
-      font-size: clamp(2rem, 4.8vw, 3rem);
-      letter-spacing: 5px;
-      text-shadow: 0 4px 0 #4d3808, 0 0 24px rgba(247, 201, 72, 0.35);
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      letter-spacing: 6px;
+      text-shadow: 0 4px 0 #4d3808, 0 0 28px rgba(247, 201, 72, 0.4);
     }
 
     .overlay p {
@@ -159,8 +162,9 @@
       background: var(--accent);
       color: #1a1408;
       border: 2px solid #fff2bf;
+      border-radius: 6px;
       box-shadow: 0 4px 0 #8c6a12;
-      padding: 11px 26px;
+      padding: 11px 28px;
       font-family: inherit;
       font-weight: 700;
       font-size: 0.98rem;
@@ -173,12 +177,11 @@
     .btn-ghost {
       background: var(--panel);
       color: var(--text);
-      border: 2px solid var(--border);
-      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.6);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
       padding: 6px 12px;
       font-size: 0.8rem;
     }
-    .btn-ghost:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
 
     .controls {
       position: fixed;
@@ -194,8 +197,8 @@
     .ctrl-btn {
       background: var(--panel);
       color: var(--text);
-      border: 2px solid var(--border);
-      box-shadow: 0 3px 0 #000;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
       padding: 0;
       font-size: 1rem;
       display: flex;
@@ -252,8 +255,8 @@
     <div id="overlay-start" class="overlay">
       <h1>深淵地牢</h1>
       <p>
-        <b>連續鋸齒岩壁・延伸至螢幕邊緣</b>・3 幀跑步動畫<br>
-        <b>WASD / 方向鍵</b> 8 方向自由奔跑（撞牆會順邊滑行）<br>
+        <b>手繪層次奇幻洞窟・動態水晶與火光</b><br>
+        <b>WASD / 方向鍵</b> 8 方向自由奔跑（撞牆順邊滑行）<br>
         <b>空白鍵 / 滑鼠左鍵</b> 揮劍斬擊｜<b>R</b> 重開
       </p>
       <button id="btn-start">開始探險</button>
@@ -269,10 +272,10 @@
   <script>
     (() => {
       // ===== 遊戲常數 =====
-      const MAP_W = 29;
-      const MAP_H = 18;
-      const PX_PER_TILE = 16;
-      const FOV_RADIUS = 6.5;
+      const MAP_W = 28;
+      const MAP_H = 17;
+      const RES = 24; // 提高地圖貼圖解析度，告別粗糙雜點
+      const FOV_RADIUS = 7.2;
       const TILE_WALL = 0;
       const TILE_FLOOR = 1;
       const TILE_STAIRS = 2;
@@ -281,11 +284,11 @@
       const ctx = canvas.getContext("2d");
 
       const mapCanvas = document.createElement("canvas");
-      mapCanvas.width = MAP_W * PX_PER_TILE;
-      mapCanvas.height = MAP_H * PX_PER_TILE;
+      mapCanvas.width = MAP_W * RES;
+      mapCanvas.height = MAP_H * RES;
       const mapCtx = mapCanvas.getContext("2d");
 
-      let TILE = 34;
+      let TILE = 36;
       let offsetX = 0;
       let offsetY = 0;
 
@@ -296,9 +299,8 @@
         canvas.width = Math.floor(w * dpr);
         canvas.height = Math.floor(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.imageSmoothingEnabled = false;
 
-        TILE = Math.max(20, Math.floor(Math.min((w - 16) / MAP_W, (h - 16) / MAP_H)));
+        TILE = Math.max(22, Math.floor(Math.min((w - 10) / MAP_W, (h - 10) / MAP_H)));
         offsetX = Math.floor((w - MAP_W * TILE) / 2);
         offsetY = Math.floor((h - MAP_H * TILE) / 2);
       }
@@ -597,6 +599,8 @@
       let enemies = [];
       let items = [];
       let torches = [];
+      let crystals = [];
+      let props = [];
       let dustMotes = [];
       let floatTexts = [];
       let particles = [];
@@ -632,10 +636,12 @@
 
       const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
-      // 確定性雜訊（用於產生連貫鋸齒岩邊）
-      function hash2D(x, y) {
-        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
-        return s - Math.floor(s);
+      // 平滑值雜訊（告別碎裂雜點與螞蟻窩）
+      function smoothNoise(x, y) {
+        const s1 = Math.sin(x * 0.45 + y * 0.35) * 0.5 + 0.5;
+        const s2 = Math.cos(x * 0.25 - y * 0.55 + 1.7) * 0.5 + 0.5;
+        const s3 = Math.sin(x * 0.85 - y * 0.2 + 3.1) * 0.5 + 0.5;
+        return (s1 * 0.5 + s2 * 0.35 + s3 * 0.15) - 0.5;
       }
 
       function sampleField(fx, fy) {
@@ -643,6 +649,8 @@
         const y0 = Math.floor(fy);
         const tx = fx - x0;
         const ty = fy - y0;
+        const sx = tx * tx * (3 - 2 * tx);
+        const sy = ty * ty * (3 - 2 * ty);
         const v = (x, y) => {
           if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return 0;
           return map[y][x] === TILE_WALL ? 0 : 1;
@@ -651,71 +659,89 @@
         const b = v(x0 + 1, y0);
         const c = v(x0, y0 + 1);
         const d = v(x0 + 1, y0 + 1);
-        const top = a + (b - a) * tx;
-        const bot = c + (d - c) * tx;
-        return top + (bot - top) * ty;
+        return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
       }
 
-      // ===== 繪製「無邊界連續鋸齒岩壁」背景 =====
-      function bakeJaggedCave() {
+      // ===== 繪製「精緻平滑層次洞窟」背景 =====
+      function bakePolishedCave() {
         const W = mapCanvas.width;
         const H = mapCanvas.height;
         const img = mapCtx.createImageData(W, H);
         const data = img.data;
 
-        // 2px 粗像素步進，創造自然鋸齒與復古像素感
         for (let py = 0; py < H; py++) {
           for (let px = 0; px < W; px++) {
-            const gx = px / PX_PER_TILE - 0.5;
-            const gy = py / PX_PER_TILE - 0.5;
+            const gx = px / RES - 0.5;
+            const gy = py / RES - 0.5;
 
-            // 鋸齒雜訊擾動（不使用任何圓形或方塊邊框）
-            const qx = Math.floor(px / 2);
-            const qy = Math.floor(py / 2);
-            const n1 = (hash2D(qx, qy) - 0.5) * 0.24;
-            const n2 = (hash2D(Math.floor(px / 5), Math.floor(py / 5)) - 0.5) * 0.32;
-            const f = sampleField(gx, gy) + n1 + n2;
+            // 大尺度平滑起伏，讓邊緣像手繪岩壁而不是雜訊顆粒
+            const n = smoothNoise(gx * 2.6, gy * 2.6) * 0.18 + smoothNoise(gx * 6.0, gy * 6.0) * 0.08;
+            const f = sampleField(gx, gy) + n;
+            const texture = smoothNoise(gx * 4.5, gy * 4.5);
 
             let r, g, b;
-            const fine = hash2D(px, py);
-
-            if (f > 0.52) {
-              // 地板：自然岩層底色 + 細微雜訊與零星苔蘚
-              const base = fine < 0.22 ? -6 : fine > 0.85 ? 7 : 0;
-              r = 38 + base;
-              g = 30 + base;
-              b = 54 + base;
-              if (n2 > 0.12 && fine > 0.72) {
-                // 微量深綠苔蘚
-                r = 46; g = 86; b = 64;
-              }
-            } else if (f > 0.38) {
-              // 連續鋸齒岩壁邊緣（亮稜線）
-              const edge = fine > 0.65 ? 14 : 0;
-              r = 82 + edge;
-              g = 67 + edge;
-              b = 110 + edge;
-            } else if (f > 0.22) {
-              // 岩壁厚實坡面（陰影過渡）
-              const rock = fine < 0.3 ? -8 : 0;
-              r = 44 + rock;
-              g = 35 + rock;
-              b = 62 + rock;
+            if (f > 0.56) {
+              // 洞窟地板：柔和的紫藍石地，靠近岩壁有環境光遮蔽（AO）陰影
+              const ao = Math.min(1, (f - 0.56) / 0.24);
+              const shade = 0.72 + ao * 0.28 + texture * 0.12;
+              r = Math.round(44 * shade);
+              g = Math.round(37 * shade);
+              b = Math.round(62 * shade);
+            } else if (f > 0.45) {
+              // 岩壁前緣亮稜線（明確區分牆壁與地板）
+              const edge = (f - 0.45) / 0.11;
+              r = Math.round(92 - edge * 20 + texture * 10);
+              g = Math.round(78 - edge * 16 + texture * 10);
+              b = Math.round(124 - edge * 18 + texture * 14);
+            } else if (f > 0.28) {
+              // 岩壁厚實斷面（層理陰影）
+              const wallShade = (f - 0.28) / 0.17;
+              r = Math.round(28 + wallShade * 34 + texture * 8);
+              g = Math.round(22 + wallShade * 28 + texture * 6);
+              b = Math.round(42 + wallShade * 44 + texture * 10);
             } else {
-              // 牆壁後方深處：與網頁背景無縫融為一體，直接延伸到螢幕邊緣
-              r = 14;
-              g = 10;
-              b = 21;
+              // 牆壁後方深處，直接融合到整個螢幕邊緣
+              r = 12; g = 9; b = 19;
             }
 
             const idx = (py * W + px) * 4;
-            data[idx] = r;
-            data[idx + 1] = g;
-            data[idx + 2] = b;
+            data[idx] = Math.max(0, Math.min(255, r));
+            data[idx + 1] = Math.max(0, Math.min(255, g));
+            data[idx + 2] = Math.max(0, Math.min(255, b));
             data[idx + 3] = 255;
           }
         }
         mapCtx.putImageData(img, 0, 0);
+
+        // 在乾淨的地板上繪製手繪裂紋與平滑水窪，大幅提升豐富度
+        for (const p of props) {
+          const cx = p.x * RES;
+          const cy = p.y * RES;
+          if (p.type === "puddle") {
+            const g = mapCtx.createRadialGradient(cx, cy, 2, cx, cy, p.r * RES);
+            g.addColorStop(0, "rgba(70, 125, 168, 0.42)");
+            g.addColorStop(0.75, "rgba(42, 74, 108, 0.28)");
+            g.addColorStop(1, "rgba(30, 50, 80, 0)");
+            mapCtx.fillStyle = g;
+            mapCtx.beginPath();
+            mapCtx.ellipse(cx, cy, p.r * RES, p.r * RES * 0.65, p.rot, 0, Math.PI * 2);
+            mapCtx.fill();
+            // 水面高光
+            mapCtx.strokeStyle = "rgba(165, 220, 255, 0.26)";
+            mapCtx.lineWidth = 1;
+            mapCtx.beginPath();
+            mapCtx.arc(cx - 2, cy - 2, p.r * RES * 0.45, 0.3, 1.8);
+            mapCtx.stroke();
+          } else if (p.type === "crack") {
+            mapCtx.strokeStyle = "rgba(16, 12, 26, 0.65)";
+            mapCtx.lineWidth = 1.4;
+            mapCtx.beginPath();
+            mapCtx.moveTo(cx, cy);
+            mapCtx.lineTo(cx + Math.cos(p.rot) * 10, cy + Math.sin(p.rot) * 8);
+            mapCtx.lineTo(cx + Math.cos(p.rot + 0.5) * 18, cy + Math.sin(p.rot + 0.5) * 14);
+            mapCtx.stroke();
+          }
+        }
       }
 
       function addLog(text, cls = "") {
@@ -771,23 +797,23 @@
           lv: 1, xp: 0, nextXp: 20,
           gold: 0
         };
-        dustMotes = Array.from({ length: 24 }, () => ({
+        dustMotes = Array.from({ length: 28 }, () => ({
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
-          s: Math.random() * 2 + 1,
+          s: Math.random() * 2.2 + 1,
           vy: -10 - Math.random() * 14,
-          vx: (Math.random() - 0.5) * 10,
-          a: Math.random() * 0.4 + 0.1
+          vx: (Math.random() - 0.5) * 12,
+          a: Math.random() * 0.45 + 0.15
         }));
         generateFloor();
         gameState = "playing";
         overlayStart.classList.add("hidden");
         overlayOver.classList.add("hidden");
-        addLog("火光搖曳，自由探索深淵洞窟第 1 層！", "log-gold");
+        addLog("水晶微光與火光交織，自由探索第 1 層深淵洞窟！", "log-gold");
         updateUI();
       }
 
-      // ===== 生成連貫洞窟地形 =====
+      // ===== 生成寬敞大氣的連貫洞窟 =====
       function carveCircle(cx, cy, r) {
         for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
           for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
@@ -797,18 +823,18 @@
         }
       }
 
-      function carveWindingPath(x1, y1, x2, y2) {
+      function carveWideCorridor(x1, y1, x2, y2) {
         let cx = x1, cy = y1;
         for (let i = 0; i < 60; i++) {
-          carveCircle(cx, cy, Math.random() < 0.35 ? 1.45 : 1.05);
+          carveCircle(cx, cy, 1.55);
           const dx = x2 - cx;
           const dy = y2 - cy;
           const d = Math.hypot(dx, dy);
           if (d < 0.9) break;
-          cx += dx / d + (Math.random() - 0.5) * 0.6;
-          cy += dy / d + (Math.random() - 0.5) * 0.6;
+          cx += dx / d + (Math.random() - 0.5) * 0.25;
+          cy += dy / d + (Math.random() - 0.5) * 0.25;
         }
-        carveCircle(x2, y2, 1.3);
+        carveCircle(x2, y2, 1.7);
       }
 
       function generateFloor() {
@@ -818,28 +844,61 @@
         enemies = [];
         items = [];
         torches = [];
+        crystals = [];
+        props = [];
         floatTexts = [];
         particles = [];
         slashes = [];
 
+        // 較少但更寬敞的大廳，徹底告別螞蟻窩感
         const caverns = [];
-        for (let i = 0; i < 35 && caverns.length < 7; i++) {
-          const r = 2.0 + Math.random() * 1.4;
-          const cx = randInt(4, MAP_W - 5);
+        for (let i = 0; i < 30 && caverns.length < 5; i++) {
+          const r = 2.7 + Math.random() * 1.1;
+          const cx = randInt(5, MAP_W - 6);
           const cy = randInt(4, MAP_H - 5);
-          if (caverns.some(c => Math.hypot(c.cx - cx, c.cy - cy) < c.r + r + 1.2)) continue;
+          if (caverns.some(c => Math.hypot(c.cx - cx, c.cy - cy) < c.r + r + 1.8)) continue;
           carveCircle(cx, cy, r);
           if (caverns.length > 0) {
             const prev = caverns[caverns.length - 1];
-            carveWindingPath(prev.cx, prev.cy, cx, cy);
+            carveWideCorridor(prev.cx, prev.cy, cx, cy);
           }
           caverns.push({ cx, cy, r });
         }
 
+        // 環境裝飾：水窪與地裂
+        for (const c of caverns) {
+          if (Math.random() < 0.75) {
+            props.push({
+              type: "puddle",
+              x: c.cx + 0.5 + (Math.random() - 0.5) * 2.2,
+              y: c.cy + 0.5 + (Math.random() - 0.5) * 1.8,
+              r: 0.7 + Math.random() * 0.55,
+              rot: Math.random() * Math.PI
+            });
+          }
+          for (let k = 0; k < 3; k++) {
+            props.push({
+              type: "crack",
+              x: c.cx + (Math.random() - 0.5) * 3.5,
+              y: c.cy + (Math.random() - 0.5) * 2.5,
+              rot: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        // 壁掛火把與發光水晶簇
         for (let y = 1; y < MAP_H - 1; y++) {
           for (let x = 1; x < MAP_W - 1; x++) {
-            if (map[y][x] === TILE_WALL && map[y + 1][x] !== TILE_WALL && Math.random() < 0.16) {
-              torches.push({ x, y, phase: Math.random() * Math.PI * 2 });
+            if (map[y][x] === TILE_WALL && map[y + 1][x] !== TILE_WALL) {
+              const r = Math.random();
+              if (r < 0.14) torches.push({ x, y, phase: Math.random() * Math.PI * 2 });
+              else if (r < 0.24) {
+                crystals.push({
+                  x: x + 0.5, y: y + 0.6,
+                  color: Math.random() < 0.5 ? "#5ce1e6" : "#b388ff",
+                  phase: Math.random() * Math.PI * 2
+                });
+              }
             }
           }
         }
@@ -859,14 +918,14 @@
             const d = Math.random() * (c.r * 0.65);
             const ex = c.cx + 0.5 + Math.cos(a) * d;
             const ey = c.cy + 0.5 + Math.sin(a) * d;
-            if (!isSolid(ex, ey) && Math.hypot(ex - stairsPos.x, ey - stairsPos.y) > 1) {
+            if (!isSolid(ex, ey) && Math.hypot(ex - stairsPos.x, ey - stairsPos.y) > 1.2) {
               spawnEnemy(ex, ey);
             }
           }
-          if (Math.random() < 0.72) {
-            const ix = c.cx + 0.5 + (Math.random() - 0.5) * 2;
+          if (Math.random() < 0.85) {
+            const ix = c.cx + 0.5 + (Math.random() - 0.5) * 2.2;
             const iy = c.cy + 0.5 + (Math.random() - 0.5) * 2;
-            if (!isSolid(ix, iy) && Math.hypot(ix - stairsPos.x, iy - stairsPos.y) > 1) {
+            if (!isSolid(ix, iy) && Math.hypot(ix - stairsPos.x, iy - stairsPos.y) > 1.2) {
               const roll = Math.random();
               if (roll < 0.45) items.push({ x: ix, y: iy, type: "potion", name: "生命藥水" });
               else if (roll < 0.78) items.push({ x: ix, y: iy, type: "gold", name: "金幣袋", val: randInt(8, 18) + floor * 4 });
@@ -876,7 +935,7 @@
           }
         }
 
-        bakeJaggedCave();
+        bakePolishedCave();
         computeFOV();
       }
 
@@ -1137,7 +1196,7 @@
       }
 
       function drawShadow(cx, cy, w) {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.44)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
         ctx.beginPath();
         ctx.ellipse(cx, cy, w, Math.max(2, w * 0.34), 0, 0, Math.PI * 2);
         ctx.fill();
@@ -1147,24 +1206,55 @@
         const sx = offsetX + stairsPos.x * TILE;
         const sy = offsetY + stairsPos.y * TILE;
         const pulse = Math.sin(animClock * 4) * 0.16 + 0.84;
-        const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, TILE * 0.95 * pulse);
-        g.addColorStop(0, "rgba(247, 201, 72, 0.65)");
-        g.addColorStop(0.55, "rgba(167, 139, 250, 0.25)");
+        const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, TILE * 1.15 * pulse);
+        g.addColorStop(0, "rgba(247, 201, 72, 0.72)");
+        g.addColorStop(0.5, "rgba(167, 139, 250, 0.3)");
         g.addColorStop(1, "rgba(247, 201, 72, 0)");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(sx, sy, TILE, 0, Math.PI * 2);
+        ctx.arc(sx, sy, TILE * 1.15, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "#171124";
         ctx.beginPath();
-        ctx.arc(sx, sy, TILE * 0.36, 0, Math.PI * 2);
+        ctx.arc(sx, sy, TILE * 0.38, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "#f7c948";
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.8;
         ctx.beginPath();
-        ctx.arc(sx, sy, TILE * 0.28 * pulse, animClock * 2, animClock * 2 + Math.PI * 1.4);
+        ctx.arc(sx, sy, TILE * 0.28 * pulse, animClock * 2.2, animClock * 2.2 + Math.PI * 1.45);
         ctx.stroke();
+      }
+
+      function drawCrystal(c) {
+        const tx = Math.floor(c.x), ty = Math.floor(c.y);
+        if (!visible[ty] || !visible[ty][tx]) return;
+        const cx = offsetX + c.x * TILE;
+        const cy = offsetY + c.y * TILE;
+        const glow = Math.sin(animClock * 2.8 + c.phase) * 0.18 + 0.82;
+
+        const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, TILE * 1.5 * glow);
+        grad.addColorStop(0, c.color + "55");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, TILE * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.color;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 11);
+        ctx.lineTo(cx + 5, cy);
+        ctx.lineTo(cx - 5, cy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#ffffffaa";
+        ctx.beginPath();
+        ctx.moveTo(cx - 1, cy - 8);
+        ctx.lineTo(cx + 2, cy - 1);
+        ctx.lineTo(cx - 2, cy - 1);
+        ctx.closePath();
+        ctx.fill();
       }
 
       function drawTorch(t) {
@@ -1173,19 +1263,23 @@
         const ty = offsetY + t.y * TILE + Math.floor(TILE * 0.56);
         const flicker = Math.sin(animClock * 11 + t.phase) * 0.16 + 0.84;
 
-        const grad = ctx.createRadialGradient(tx, ty, 2, tx, ty, TILE * 2.5 * flicker);
-        grad.addColorStop(0, "rgba(255, 178, 68, 0.34)");
-        grad.addColorStop(0.5, "rgba(255, 118, 28, 0.1)");
+        const grad = ctx.createRadialGradient(tx, ty, 2, tx, ty, TILE * 2.7 * flicker);
+        grad.addColorStop(0, "rgba(255, 185, 78, 0.4)");
+        grad.addColorStop(0.5, "rgba(255, 118, 28, 0.12)");
         grad.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = grad;
-        ctx.fillRect(tx - TILE * 2.6, ty - TILE * 2.6, TILE * 5.2, TILE * 5.2);
+        ctx.fillRect(tx - TILE * 2.8, ty - TILE * 2.8, TILE * 5.6, TILE * 5.6);
 
         ctx.fillStyle = "#5c3a21";
         ctx.fillRect(tx - 2, ty, 4, Math.max(5, Math.floor(TILE * 0.25)));
         ctx.fillStyle = "#ff7b00";
-        ctx.fillRect(tx - 3, ty - 4, 6, 5);
+        ctx.beginPath();
+        ctx.arc(tx, ty - 2, 4 * flicker, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = "#ffe066";
-        ctx.fillRect(tx - 1, ty - 3 - Math.round(flicker * 2), 3, 4);
+        ctx.beginPath();
+        ctx.arc(tx, ty - 3, 2 * flicker, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       function drawAnimatedSprite(sprite, cx, cy, size, flip, tilt = 0, squashX = 1, squashY = 1) {
@@ -1193,6 +1287,7 @@
         ctx.translate(cx, cy);
         if (tilt) ctx.rotate(tilt);
         ctx.scale(flip ? -squashX : squashX, squashY);
+        ctx.imageSmoothingEnabled = false;
         ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
         ctx.restore();
       }
@@ -1212,8 +1307,7 @@
           if (shakeTime <= 0) shakeMag = 0;
         }
 
-        // 整個螢幕填滿與岩壁深處完全一致的顏色，牆壁無縫延伸到邊緣
-        ctx.fillStyle = "#0e0a15";
+        ctx.fillStyle = "#0c0913";
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
         if (!explored || explored.length === 0) {
@@ -1223,9 +1317,9 @@
 
         ctx.save();
         ctx.translate(sx, sy);
-        ctx.imageSmoothingEnabled = false;
 
-        // 1. 貼上整層連續鋸齒岩壁洞窟
+        // 1. 平滑繪製精緻手繪層次洞窟
+        ctx.imageSmoothingEnabled = true;
         ctx.drawImage(mapCanvas, offsetX, offsetY, MAP_W * TILE, MAP_H * TILE);
 
         // 2. 發光漩渦入口
@@ -1235,19 +1329,21 @@
         const pLightX = offsetX + player.x * TILE;
         const pLightY = offsetY + player.y * TILE;
         const fogGrad = ctx.createRadialGradient(
-          pLightX, pLightY, TILE * 2.5,
-          pLightX, pLightY, TILE * (FOV_RADIUS + 2)
+          pLightX, pLightY, TILE * 2.8,
+          pLightX, pLightY, TILE * (FOV_RADIUS + 2.2)
         );
-        fogGrad.addColorStop(0, "rgba(14, 10, 21, 0)");
-        fogGrad.addColorStop(0.55, "rgba(14, 10, 21, 0.34)");
-        fogGrad.addColorStop(1, "rgba(14, 10, 21, 0.88)");
+        fogGrad.addColorStop(0, "rgba(12, 9, 19, 0)");
+        fogGrad.addColorStop(0.55, "rgba(12, 9, 19, 0.3)");
+        fogGrad.addColorStop(1, "rgba(12, 9, 19, 0.86)");
         ctx.fillStyle = fogGrad;
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
-        // 4. 壁掛火把與暖色光暈
+        // 4. 水晶微光與火把暖光
+        for (const c of crystals) drawCrystal(c);
         for (const t of torches) drawTorch(t);
 
         // 5. 物品
+        ctx.imageSmoothingEnabled = false;
         for (const i of items) {
           const tx = Math.floor(i.x), ty = Math.floor(i.y);
           if (!visible[ty] || !visible[ty][tx]) continue;
@@ -1354,16 +1450,18 @@
           if (m.x < -10) m.x = window.innerWidth + 10;
           if (m.x > window.innerWidth + 10) m.x = -10;
           ctx.fillStyle = `rgba(255, 232, 185, ${m.a})`;
-          ctx.fillRect(m.x, m.y, m.s, m.s);
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.s * 0.65, 0, Math.PI * 2);
+          ctx.fill();
         }
 
         // 12. 暗角氛圍
         const vig = ctx.createRadialGradient(
-          window.innerWidth / 2, window.innerHeight / 2, Math.min(window.innerWidth, window.innerHeight) * 0.35,
-          window.innerWidth / 2, window.innerHeight / 2, Math.max(window.innerWidth, window.innerHeight) * 0.72
+          window.innerWidth / 2, window.innerHeight / 2, Math.min(window.innerWidth, window.innerHeight) * 0.36,
+          window.innerWidth / 2, window.innerHeight / 2, Math.max(window.innerWidth, window.innerHeight) * 0.74
         );
         vig.addColorStop(0, "rgba(0, 0, 0, 0)");
-        vig.addColorStop(1, "rgba(4, 3, 8, 0.56)");
+        vig.addColorStop(1, "rgba(4, 3, 8, 0.54)");
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
