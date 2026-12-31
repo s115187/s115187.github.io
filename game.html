@@ -3,382 +3,607 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>幻獸戰記：星界競技場</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#17192e;color:white;font-family:Arial,"Microsoft JhengHei",sans-serif}
-header{text-align:center;padding:22px;background:#292d53;border-bottom:3px solid #7768a9}
-header h1{color:#ffe49a;margin:0}
-header p{color:#c8c8df}
-main{max-width:1050px;margin:auto;padding:16px}
-.panel{background:#252943;border:1px solid #454c77;border-radius:16px;padding:16px;margin-bottom:15px}
-h2{color:#ffe49a;margin-top:0}
-button{cursor:pointer;font:inherit}
-.primary{background:#f2c75c;color:#29213c;border:0;padding:12px 22px;border-radius:9px;font-weight:bold}
-.primary:disabled{opacity:.4}
-.roster,.team{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.creature-card{background:#323754;border:2px solid #50577e;border-radius:13px;padding:12px;text-align:center;cursor:pointer;transition:.2s}
-.creature-card:hover{transform:translateY(-4px)}
-.creature-card.selected{border-color:#f2c75c;background:#494263}
-.creature-card p{font-size:12px;color:#c9cbe0}
-.sprite{width:78px;height:76px;margin:8px auto;position:relative;border:4px solid #29243c;border-radius:28px 28px 22px 22px;box-shadow:inset -5px -6px #0002}
-.sprite:before{content:"";position:absolute;width:9px;height:12px;background:#27243a;border-radius:50%;left:18px;top:29px;box-shadow:25px 0 #27243a}
-.sprite:after{content:"";position:absolute;width:12px;height:6px;border-bottom:3px solid #27243a;border-radius:50%;left:27px;top:47px}
-.fire{background:#ff895f}
-.water{background:#68c9e8;border-radius:30px 30px 25px 25px}
-.nature{background:#85d78d}
-.shadow{background:#a18ada;border-radius:50% 50% 35% 35%}
-.ice{background:#9de5f1}
-.rock{background:#c1a27c;border-radius:20px}
-.arena{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.side-title{text-align:center;font-weight:bold;margin-bottom:10px;color:#ffe49a}
-.unit{background:#323754;border:1px solid #555c85;border-radius:12px;padding:8px;text-align:center;overflow:hidden;transition:.2s}
-.unit .sprite{width:60px;height:60px}
-.unit h3{font-size:14px;margin:4px}
-.hpbar{height:9px;background:#17192e;border-radius:8px;overflow:hidden;margin:5px}
-.hpfill{height:100%;background:#68d58a;transition:width .3s}
-.stats{font-size:11px;color:#d6d7ec}
-.unit.dead{opacity:.3;filter:grayscale(1)}
-.unit.enemy-acting{border:2px solid #ffce70;box-shadow:0 0 18px #ffae4c;transform:scale(1.04)}
-.unit.ally-targeted{border:2px solid #ff7777;box-shadow:0 0 18px #ff5555}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.card{min-height:140px;background:#41466c;border:2px solid #7279a7;border-radius:12px;color:white;padding:10px;transition:.2s;animation:enter .3s ease both}
-.card:hover:not(:disabled){transform:translateY(-6px);background:#555b89}
-.card:disabled{opacity:.35}
-.card .cost{color:#ffe078;font-weight:bold}
-.skill-icon{width:34px;height:34px;margin:8px auto;border:3px solid #e6e7ff;border-radius:10px;position:relative}
-.skill-icon.attack{background:#fa795d;transform:rotate(45deg)}
-.skill-icon.heal{background:#66d68a;border-radius:50%}
-.skill-icon.shield{background:#6ac9ed;clip-path:polygon(50% 0,100% 20%,85% 75%,50% 100%,15% 75%,0 20%)}
-.skill-icon.blast{background:#e7b85d;transform:rotate(45deg);border-radius:50%}
-.skill-icon.energy{background:#b49aff;clip-path:polygon(55% 0,20% 55%,48% 55%,35% 100%,85% 40%,57% 40%)}
-.card small{display:block;color:#d7d8ed;margin-top:6px}
-.log{height:120px;overflow:auto;background:#171a2d;padding:10px;border-radius:9px;font-size:13px;line-height:1.7}
-.actions{margin-top:12px}
-.secondary{background:#454b78;color:white;border:0;padding:10px 16px;border-radius:9px}
-.hidden{display:none!important}
-#message{text-align:center;color:#ffe59a;font-weight:bold;min-height:22px}
-.action-label{text-align:center;color:#ffe49a;font-weight:bold;min-height:24px;margin:8px}
-.turn-banner{position:fixed;z-index:200;top:18%;left:50%;transform:translateX(-50%);background:#35365f;border:2px solid #e6c879;border-radius:14px;padding:15px 30px;color:#ffe49a;font-size:20px;font-weight:bold;box-shadow:0 8px 30px #0008;animation:bannerIn .35s ease;pointer-events:none}
-@keyframes bannerIn{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes attack{0%{transform:translateX(0)}40%{transform:translateX(28px) scale(1.12)}100%{transform:translateX(0)}}
-@keyframes enemyAttack{0%{transform:translateX(0)}40%{transform:translateX(-28px) scale(1.12)}100%{transform:translateX(0)}}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@keyframes heal{50%{filter:brightness(2) drop-shadow(0 0 12px #6aff9b)}}
-@keyframes shield{50%{box-shadow:0 0 20px #68caff}}
-@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes pop{0%{transform:scale(.4);opacity:0}40%{transform:scale(1.4);opacity:1}100%{transform:translateY(-25px);opacity:0}}
-.unit:not(.dead) .sprite{animation:idle 2s infinite}
-.unit.attack-anim .sprite{animation:attack .45s!important}
-.unit.enemy-attack-anim .sprite{animation:enemyAttack .45s!important}
-.unit.hit-anim{animation:shake .35s}
-.unit.heal-anim .sprite{animation:heal .7s!important}
-.unit.shield-anim{animation:shield .7s}
-.skill-flash,.damage-number{position:fixed;z-index:99;pointer-events:none;animation:pop .7s forwards}
-.skill-flash{width:35px;height:35px;border:4px solid white;border-radius:50%;background:#ffe078}
-.damage-number{font-size:23px;color:#ff7777;font-weight:bold;text-shadow:2px 2px #25152b}
-@media(max-width:600px){main{padding:9px}.roster,.team{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}}
+body{
+ margin:0;
+ font-family:system-ui,"Noto Sans TC",sans-serif;
+ color:#26345b;
+ background:radial-gradient(circle at 50% 0,#e9f7ff,#c8dff8 65%,#b6c9ed);
+ min-height:100vh
+}
+.app{max-width:1120px;margin:auto;padding:18px}
+.top{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;flex-wrap:wrap;background:#fff9;
+ border:3px solid white;border-radius:22px;
+ padding:12px 18px;box-shadow:0 7px 0 #8298c7
+}
+.brand{font-weight:1000;font-size:clamp(22px,4vw,34px)}
+.sub{font-size:13px;color:#62749d}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{
+ background:#293762;color:white;border-radius:999px;
+ padding:9px 14px;font-weight:800
+}
+.save-status{background:#e0f6e8;color:#246b46}
+.arena{
+ margin-top:18px;
+ background:linear-gradient(#b7dcf6 0 42%,#d8d4ef 42% 100%);
+ border:4px solid white;border-radius:26px;padding:18px;
+ box-shadow:0 8px 0 #8298c7;position:relative;overflow:hidden
+}
+.arena:before{
+ content:"";position:absolute;left:-5%;right:-5%;top:39%;
+ height:20%;border:8px solid #ffffff66;
+ border-radius:50%;background:#ffffff25
+}
+.teams{
+ position:relative;display:grid;
+ grid-template-columns:1fr 1fr;gap:16px
+}
+.team-title{font-weight:900;margin:0 0 8px 8px}
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.unit{
+ background:#fff9;border:2px solid white;border-radius:17px;
+ padding:8px 5px;text-align:center;min-width:0;transition:.2s
+}
+.unit.down{opacity:.38;filter:grayscale(1)}
+.unit img{
+ width:100%;height:clamp(90px,15vw,155px);
+ object-fit:contain;
+ filter:drop-shadow(0 5px 2px #56628a55)
+}
+.name{font-weight:900;font-size:clamp(12px,1.7vw,16px)}
+.hpbar{
+ height:9px;background:#d7ddec;border-radius:20px;
+ overflow:hidden;margin:6px 2px
+}
+.hpfill{
+ height:100%;background:linear-gradient(90deg,#5bcf91,#a3e66c);
+ border-radius:20px;transition:width .25s
+}
+.hptext{font-size:11px;color:#53638b}
+.log{
+ margin-top:14px;min-height:42px;background:#293762;
+ color:white;border-radius:14px;padding:10px 14px;
+ font-weight:700;text-align:center
+}
+.bottom{
+ margin-top:16px;display:grid;
+ grid-template-columns:1fr auto;gap:14px
+}
+.hand{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{
+ border:3px solid white;border-radius:17px;
+ background:linear-gradient(155deg,#fff,#dceaff);
+ box-shadow:0 5px 0 #8395bd;padding:12px 8px;
+ text-align:center;cursor:pointer;color:#26345b;
+ font:inherit;min-width:0;transition:.15s
+}
+.card:hover:not(:disabled){transform:translateY(-5px)}
+.card:disabled{opacity:.42;cursor:not-allowed}
+.card .symbol{font-size:28px;font-weight:1000}
+.card strong{display:block;margin:6px 0 3px}
+.card small{font-size:11px}
+.cost{
+ display:inline-block;background:#ffc85b;border:2px solid white;
+ border-radius:50%;width:25px;height:25px;
+ line-height:21px;font-weight:1000
+}
+.end{
+ background:linear-gradient(#ffdc7b,#ffae43);
+ border:3px solid white;border-radius:18px;
+ padding:14px 20px;font:900 18px inherit;
+ color:#63431c;box-shadow:0 5px 0 #a96d39;
+ cursor:pointer;min-width:145px
+}
+.end:disabled{opacity:.45;cursor:not-allowed}
+.hint{text-align:center;color:#53638b;font-size:12px;margin:13px 0}
+.overlay{
+ position:fixed;inset:0;background:#172344aa;
+ display:grid;place-items:center;padding:18px;z-index:5
+}
+.overlay[hidden]{display:none}
+.modal{
+ background:#fffaf0;border:4px solid white;border-radius:24px;
+ padding:25px;max-width:520px;width:100%;
+ text-align:center;box-shadow:0 10px 0 #7185b3
+}
+.modal h2{margin:0 0 8px}
+.modal button{
+ margin:7px;background:#ffc85b;border:0;
+ border-radius:12px;padding:12px 24px;
+ font:900 16px inherit;cursor:pointer
+}
+.secondary{background:#dceaff!important}
+.flash{animation:flash .28s}
+@keyframes flash{
+ 50%{transform:translateX(5px);filter:brightness(1.5)}
+}
+@media(max-width:680px){
+ .app{padding:10px}
+ .arena{padding:10px}
+ .teams{gap:8px}
+ .team{gap:4px}
+ .unit{padding:5px 2px}
+ .unit img{height:85px}
+ .bottom{grid-template-columns:1fr}
+ .hand{gap:6px}
+ .card{padding:8px 3px}
+ .end{width:100%}
+ .hptext{font-size:10px}
+}
 </style>
 </head>
+
 <body>
-<header>
-<h1>幻獸戰記：星界競技場</h1>
-<p>集結你的幻獸，展開星界對決</p>
+<main class="app">
+
+<header class="top">
+ <div>
+  <div class="brand">幻獸戰記</div>
+  <div class="sub">星界競技場・原創 3 對 3 卡牌戰鬥</div>
+ </div>
+
+ <div class="stats">
+  <div class="pill" id="round">第 1 回合</div>
+  <div class="pill" id="energy">能量：3 / 3</div>
+  <div class="pill save-status" id="saveStatus">自動存檔開啟</div>
+ </div>
 </header>
-<main>
-<section id="selection" class="panel">
-<h2>選擇你的幻獸（3 隻）</h2>
-<div id="roster" class="roster"></div>
-<p id="pickCount">已選擇：0 / 3</p>
-<button id="startBtn" class="primary" disabled onclick="startBattle()">開始戰鬥</button>
+
+<section class="arena">
+ <div class="teams">
+  <div>
+   <h3 class="team-title">對手隊伍</h3>
+   <div class="team" id="enemyTeam"></div>
+  </div>
+
+  <div>
+   <h3 class="team-title">我的隊伍</h3>
+   <div class="team" id="playerTeam"></div>
+  </div>
+ </div>
+
+ <div class="log" id="log">選擇卡牌，安排你的回合！</div>
 </section>
 
-<section id="battle" class="hidden">
-<div class="panel battle-info"><span id="roundText"></span><span id="energyText"></span></div>
-<div class="panel">
-<div class="arena">
-<div><div class="side-title">對手隊伍</div><div id="foes" class="team"></div></div>
-<div><div class="side-title">我的隊伍</div><div id="allies" class="team"></div></div>
-</div>
-<p id="message">選擇卡牌開始戰鬥</p>
-<div id="actionLabel" class="action-label"></div>
-</div>
-<div class="panel">
-<h2>戰鬥卡牌</h2>
-<div id="hand" class="cards"></div>
-<div class="actions"><button id="endBtn" class="secondary" onclick="endTurn()">結束回合</button></div>
-</div>
-<div class="panel"><h2>戰鬥紀錄</h2><div id="log" class="log"></div></div>
+<section class="bottom">
+ <div class="hand" id="hand"></div>
+ <button class="end" id="endTurn">結束回合</button>
 </section>
 
-<section id="result" class="panel hidden">
-<h2 id="resultTitle"></h2><p id="resultText"></p>
-<button class="primary" onclick="location.reload()">再玩一次</button>
-</section>
+<p class="hint">
+點選卡牌即可使用。護盾會抵擋下一次受到的傷害；
+治療會優先照顧生命較低的隊友。
+</p>
+
 </main>
 
-<script>
-const $=id=>document.getElementById(id);
+<div id="overlay" class="overlay" hidden>
+ <div class="modal">
+  <h2 id="resultTitle"></h2>
+  <p id="resultText"></p>
+  <button onclick="newGame()">再玩一場</button>
+  <button class="secondary" onclick="closeResult()">關閉</button>
+ </div>
+</div>
 
-const creatures=[
-{id:"fire",name:"焰角",type:"fire",hp:105,atk:24,desc:"火焰攻擊手"},
-{id:"water",name:"泡泡龜",type:"water",hp:145,atk:15,desc:"堅固防禦手"},
-{id:"nature",name:"森靈",type:"nature",hp:110,atk:16,desc:"治療支援手"},
-{id:"shadow",name:"暗影喵",type:"shadow",hp:95,atk:22,desc:"靈活干擾手"},
-{id:"ice",name:"冰晶兔",type:"ice",hp:100,atk:19,desc:"冰霜控制手"},
-{id:"rock",name:"岩甲獸",type:"rock",hp:155,atk:14,desc:"重裝守護手"}
-];
+<script>
+const SAVE_KEY="fantasy_beast_arena_save_v2";
+
+const roster={
+ fire:{
+  name:"焰角",img:"assets/fire.png",
+  hp:100,max:100,atk:23
+ },
+ water:{
+  name:"泡泡龜",img:"assets/water.png",
+  hp:125,max:125,atk:15
+ },
+ nature:{
+  name:"森靈",img:"assets/nature.png",
+  hp:95,max:95,atk:17
+ },
+ shadow:{
+  name:"暗影喵",img:"assets/shadow.png",
+  hp:92,max:92,atk:20
+ },
+ ice:{
+  name:"冰晶兔",img:"assets/ice.png",
+  hp:100,max:100,atk:18
+ },
+ rock:{
+  name:"岩甲獸",img:"assets/rock.png",
+  hp:135,max:135,atk:16
+ }
+};
+
+function make(id,side){
+ return {...roster[id],id,side,shield:0};
+}
 
 const cards=[
-{name:"星火衝擊",icon:"attack",cost:1,damage:28,desc:"造成 28 點傷害"},
-{name:"重擊",icon:"blast",cost:2,damage:48,desc:"造成 48 點傷害"},
-{name:"守護屏障",icon:"shield",cost:1,shield:35,desc:"獲得 35 點護盾"},
-{name:"自然療癒",icon:"heal",cost:2,heal:38,desc:"治療生命最低的隊友"},
-{name:"星界爆發",icon:"blast",cost:3,aoe:20,desc:"全體敵人受到 20 傷害"},
-{name:"能量回流",icon:"energy",cost:0,energy:1,desc:"恢復 1 點能量"},
-{name:"迅捷連擊",icon:"attack",cost:1,damage:18,draw:1,desc:"造成傷害並抽牌"}
+ {id:"strike",name:"星火衝擊",cost:1,
+  desc:"對單體造成 28 傷害",symbol:"✦"},
+ {id:"heavy",name:"重擊",cost:2,
+  desc:"對單體造成 48 傷害",symbol:"◆"},
+ {id:"guard",name:"守護屏障",cost:1,
+  desc:"為生命最低隊友增加 35 護盾",symbol:"⬡"},
+ {id:"heal",name:"自然療癒",cost:2,
+  desc:"治療生命最低隊友 32 點",symbol:"✧"},
+ {id:"wave",name:"星潮擴散",cost:2,
+  desc:"對所有敵人造成 16 傷害",symbol:"◈"},
+ {id:"focus",name:"蓄能",cost:0,
+  desc:"獲得 1 點能量",symbol:"＋"}
 ];
 
-let selected=[],allies=[],foes=[],hand=[];
-let energy=3,round=1,locked=false,gameOver=false;
+const $=id=>document.getElementById(id);
 
-function makeUnit(c){return {...c,hp:c.hp,maxHp:c.hp,shield:0}}
+let allies=[];
+let foes=[];
+let energy=3;
+let round=1;
+let hand=[];
+let locked=false;
+let over=false;
+let phase="player";
+let enemyIndex=0;
 
-function drawRoster(){
-$("roster").innerHTML="";
-creatures.forEach(c=>{
-let el=document.createElement("div");
-el.className="creature-card"+(selected.includes(c.id)?" selected":"");
-el.innerHTML=`<div class="sprite ${c.type}"></div><h3>${c.name}</h3><p>${c.desc}</p><p>生命 ${c.hp}　攻擊 ${c.atk}</p>`;
-el.onclick=()=>{
-if(selected.includes(c.id))selected=selected.filter(x=>x!==c.id);
-else if(selected.length<3)selected.push(c.id);
-drawRoster();
-};
-$("roster").appendChild(el);
-});
-$("pickCount").textContent=`已選擇：${selected.length} / 3`;
-$("startBtn").disabled=selected.length!==3;
-}
-drawRoster();
-
-function startBattle(){
-allies=selected.map(id=>makeUnit(creatures.find(c=>c.id===id)));
-foes=creatures.filter(c=>!selected.includes(c.id)).slice(0,3).map(makeUnit);
-$("selection").classList.add("hidden");
-$("battle").classList.remove("hidden");
-newTurn();
+function alive(list){
+ return list.filter(x=>x.hp>0);
 }
 
-function alive(list){return list.filter(u=>u.hp>0)}
-function lowest(){return alive(allies).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]}
-function damage(t,n){
-let blocked=Math.min(t.shield,n);
-t.shield-=blocked;
-t.hp=Math.max(0,t.hp-(n-blocked));
-return n;
-}
-function log(s){
-$("log").innerHTML+=`<div>• ${s}</div>`;
-$("log").scrollTop=$("log").scrollHeight;
-}
-function say(s){$("message").textContent=s}
-function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
-
-function animate(team,index,type){
-requestAnimationFrame(()=>{
-let el=$(team).children[index];
-if(!el)return;
-el.classList.remove("hit-anim","heal-anim","shield-anim","attack-anim","enemy-attack-anim");
-void el.offsetWidth;
-el.classList.add(type);
-setTimeout(()=>el.classList.remove(type),850);
-});
+function pickLowest(list){
+ return alive(list).sort(
+  (a,b)=>a.hp/a.max-b.hp/b.max
+ )[0];
 }
 
-function effect(team,index,kind,num){
-let el=$(team).children[index];
-if(!el)return;
-let r=el.getBoundingClientRect();
-let f=document.createElement("div");
-f.className="skill-flash";
-f.style.left=(r.left+r.width/2-15)+"px";
-f.style.top=r.top+"px";
-document.body.appendChild(f);
-setTimeout(()=>f.remove(),750);
-if(num!==undefined){
-let d=document.createElement("div");
-d.className="damage-number";
-d.textContent="-"+num;
-d.style.left=(r.left+r.width/2)+"px";
-d.style.top=r.top+"px";
-document.body.appendChild(d);
-setTimeout(()=>d.remove(),800);
+function saveGame(){
+ const data={
+  version:2,
+  allies,
+  foes,
+  energy,
+  round,
+  hand:hand.map(c=>c.id),
+  over,
+  phase,
+  enemyIndex,
+  log:$("log").textContent
+ };
+
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  $("saveStatus").textContent="進度已保存";
+ }catch(err){
+  $("saveStatus").textContent="存檔失敗";
+  console.error("無法儲存遊戲",err);
+ }
 }
+
+function loadGame(){
+ try{
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw)return false;
+
+  const data=JSON.parse(raw);
+
+  if(data.version!==2)return false;
+  if(!Array.isArray(data.allies)||!Array.isArray(data.foes))return false;
+  if(!Array.isArray(data.hand))return false;
+
+  allies=data.allies;
+  foes=data.foes;
+  energy=data.energy;
+  round=data.round;
+  hand=data.hand.map(id=>cards.find(c=>c.id===id)).filter(Boolean);
+  over=Boolean(data.over);
+  phase=data.phase==="enemy"?"enemy":"player";
+  enemyIndex=Number.isInteger(data.enemyIndex)?data.enemyIndex:0;
+
+  if(!Number.isFinite(energy)||!Number.isFinite(round))return false;
+
+  $("log").textContent=data.log||"已讀取上次進度。";
+  return true;
+
+ }catch(err){
+  console.error("讀取存檔失敗",err);
+  return false;
+ }
 }
 
 function render(){
-$("roundText").textContent="第 "+round+" 回合";
-$("energyText").textContent="能量："+energy+" / 3";
-renderTeam("allies",allies);
-renderTeam("foes",foes);
-renderHand();
-}
-function renderTeam(id,list){
-$(id).innerHTML="";
-list.forEach(u=>{
-let el=document.createElement("div");
-el.className="unit"+(u.hp<=0?" dead":"");
-el.innerHTML=`<div class="sprite ${u.type}"></div><h3>${u.name}</h3><div class="hpbar"><div class="hpfill" style="width:${u.hp/u.maxHp*100}%"></div></div><div class="stats">生命 ${u.hp}/${u.maxHp}</div><div class="stats">護盾 ${u.shield}</div>`;
-$(id).appendChild(el);
-});
-}
-function renderHand(){
-$("hand").innerHTML="";
-hand.forEach((c,i)=>{
-let b=document.createElement("button");
-b.className="card";
-b.disabled=locked||energy<c.cost;
-b.innerHTML=`<div class="cost">能量 ${c.cost}</div><div class="skill-icon ${c.icon}"></div><b>${c.name}</b><small>${c.desc}</small>`;
-b.onclick=()=>play(i);
-$("hand").appendChild(b);
-});
-}
-function drawCard(){hand.push(cards[Math.floor(Math.random()*cards.length)])}
+ $("round").textContent=`第 ${round} 回合`;
+ $("energy").textContent=`能量：${energy} / 3`;
 
-function newTurn(){
-if(gameOver)return;
-energy=3;
-locked=false;
-hand=[];
-for(let i=0;i<4;i++)drawCard();
-render();
-$("actionLabel").textContent="你的回合";
-say("你的回合！選擇卡牌發動技能。");
-log("第 "+round+" 回合開始。");
+ drawTeam("playerTeam",allies);
+ drawTeam("enemyTeam",foes);
+ drawHand();
+
+ $("endTurn").disabled=locked||over;
+
+ saveGame();
 }
 
-function play(i){
-if(locked||gameOver)return;
-let c=hand[i];
-if(!c||energy<c.cost)return;
-energy-=c.cost;
-hand.splice(i,1);
-let msg=c.name+"！";
-
-if(c.damage){
-let targets=alive(foes);
-let t=targets[Math.floor(Math.random()*targets.length)];
-if(t){
-let j=foes.indexOf(t),d=damage(t,c.damage);
-msg+=" 對 "+t.name+" 造成 "+d+" 點傷害。";
-render();animate("foes",j,"hit-anim");effect("foes",j,c.icon,d);
-}
-}
-if(c.aoe){
-let targets=alive(foes).map(t=>({j:foes.indexOf(t),d:damage(t,c.aoe)}));
-msg+=" 對所有敵人造成傷害！";
-render();
-targets.forEach(x=>{animate("foes",x.j,"hit-anim");effect("foes",x.j,c.icon,x.d)});
-}
-if(c.heal){
-let t=lowest();
-if(t){
-let j=allies.indexOf(t),n=Math.min(c.heal,t.maxHp-t.hp);
-t.hp+=n;msg+=" "+t.name+" 恢復 "+n+" 點生命。";
-render();animate("allies",j,"heal-anim");effect("allies",j,c.icon);
-}
-}
-if(c.shield){
-let t=allies.find(u=>u.hp>0);
-if(t){
-let j=allies.indexOf(t);
-t.shield+=c.shield;
-msg+=" "+t.name+" 獲得護盾。";
-render();animate("allies",j,"shield-anim");effect("allies",j,c.icon);
-}
-}
-if(c.energy){energy=Math.min(3,energy+c.energy);msg+="恢復能量。"}
-if(c.draw){drawCard();msg+="抽取卡牌。"}
-say(msg);log(msg);render();checkEnd();
+function drawTeam(id,list){
+ $(id).innerHTML=list.map((u,i)=>`
+  <div class="unit ${u.hp<=0?"down":""}" id="${u.side}${i}">
+   <img src="${u.img}" alt="${u.name}">
+   <div class="name">${u.name}</div>
+   <div class="hpbar">
+    <div class="hpfill"
+     style="width:${Math.max(0,u.hp/u.max*100)}%">
+    </div>
+   </div>
+   <div class="hptext">
+    ${Math.max(0,u.hp)} / ${u.max}
+    ${u.shield?`・盾 ${u.shield}`:""}
+   </div>
+  </div>
+ `).join("");
 }
 
-function endTurn(){
-if(locked||gameOver)return;
-locked=true;
-$("endBtn").disabled=true;
-render();
-say("對手回合開始！");
-$("actionLabel").textContent="敵方正在準備行動……";
-setTimeout(enemyTurn,700);
+function drawHand(){
+ $("hand").innerHTML=hand.map((c,i)=>`
+  <button class="card"
+   ${locked||energy<c.cost||over?"disabled":""}
+   onclick="useCard(${i})">
+   <span class="cost">${c.cost}</span>
+   <div class="symbol">${c.symbol}</div>
+   <strong>${c.name}</strong>
+   <small>${c.desc}</small>
+  </button>
+ `).join("");
 }
 
-async function enemyTurn(){
-const enemies=alive(foes).slice();
+function newHand(){
+ hand=Array.from({length:4},()=>
+  cards[Math.floor(Math.random()*cards.length)]
+ );
 
-for(const e of enemies){
-if(gameOver)return;
-if(e.hp<=0)continue;
-
-let enemyIndex=foes.indexOf(e);
-let enemyElement=$("foes").children[enemyIndex];
-
-if(enemyElement)enemyElement.classList.add("enemy-acting");
-
-say(e.name+" 正在準備行動……");
-$("actionLabel").textContent="對手行動："+e.name;
-
-await wait(700);
-if(gameOver)return;
-
-let targets=alive(allies);
-if(!targets.length)break;
-
-let t=targets[Math.floor(Math.random()*targets.length)];
-let targetIndex=allies.indexOf(t);
-
-$("actionLabel").textContent=e.name+" 正在攻擊 "+t.name;
-
-if(enemyElement){
-enemyElement.classList.add("enemy-attack-anim");
-}
-await wait(450);
-if(gameOver)return;
-
-let d=damage(t,e.atk);
-render();
-
-animate("allies",targetIndex,"hit-anim");
-effect("allies",targetIndex,"attack",d);
-
-say(e.name+" 攻擊 "+t.name+"，造成 "+d+" 點傷害！");
-log(e.name+" 攻擊 "+t.name+"，造成 "+d+" 點傷害。");
-
-await wait(900);
-if(checkEnd())return;
+ if(!hand.some(c=>c.cost===0)&&energy===0){
+  hand[0]=cards.find(c=>c.id==="focus");
+ }
 }
 
-$("actionLabel").textContent="對手行動結束";
-await wait(700);
+function damage(target,n){
+ const blocked=Math.min(target.shield,n);
+ target.shield-=blocked;
+ target.hp=Math.max(0,target.hp-(n-blocked));
 
-if(gameOver)return;
-round++;
-newTurn();
+ const list=target.side==="p"?allies:foes;
+ const index=list.indexOf(target);
+ const el=document.getElementById(
+  (target.side==="p"?"p":"e")+index
+ );
+
+ if(el){
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
+ }
+
+ return n-blocked;
+}
+
+function useCard(i){
+ if(locked||over)return;
+
+ const c=hand[i];
+ if(!c||energy<c.cost)return;
+
+ energy-=c.cost;
+ let target;
+
+ if(c.id==="strike"||c.id==="heavy"){
+  target=alive(foes)[0];
+  if(!target)return;
+
+  const n=c.id==="strike"?28:48;
+  damage(target,n);
+
+  $("log").textContent=
+   `${c.name}！對 ${target.name} 造成 ${n} 點傷害。`;
+ }
+
+ if(c.id==="guard"){
+  target=pickLowest(allies);
+  if(!target)return;
+
+  target.shield+=35;
+  $("log").textContent=
+   `${target.name} 獲得 35 點護盾。`;
+ }
+
+ if(c.id==="heal"){
+  target=pickLowest(allies);
+  if(!target)return;
+
+  const before=target.hp;
+  target.hp=Math.min(target.max,target.hp+32);
+
+  $("log").textContent=
+   `森靈的療癒使 ${target.name} 恢復 ${target.hp-before} 點生命。`;
+ }
+
+ if(c.id==="wave"){
+  alive(foes).forEach(x=>damage(x,16));
+  $("log").textContent=
+   "星潮擴散！所有對手受到 16 點傷害。";
+ }
+
+ if(c.id==="focus"){
+  energy=Math.min(3,energy+1);
+  $("log").textContent="蓄能完成，獲得 1 點能量。";
+ }
+
+ hand.splice(i,1);
+ checkEnd();
+ render();
+}
+
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+async function enemyTurn(startIndex=0){
+ if(over)return;
+
+ locked=true;
+ phase="enemy";
+ enemyIndex=startIndex;
+ render();
+
+ $("log").textContent="對手正在思考行動…";
+ await wait(650);
+
+ for(let i=startIndex;i<foes.length;i++){
+  if(!alive(allies).length)break;
+
+  const e=foes[i];
+  if(!e||e.hp<=0){
+   enemyIndex=i+1;
+   saveGame();
+   continue;
+  }
+
+  const possible=alive(allies);
+  if(!possible.length)break;
+
+  const t=possible[
+   Math.floor(Math.random()*possible.length)
+  ];
+
+  const n=e.atk+Math.floor(Math.random()*7);
+
+  damage(t,n);
+
+  $("log").textContent=
+   `${e.name} 發動攻擊，對 ${t.name} 造成 ${n} 點傷害！`;
+
+  enemyIndex=i+1;
+  render();
+
+  await wait(850);
+
+  if(!alive(allies).length)break;
+ }
+
+ locked=false;
+
+ checkEnd();
+
+ if(!over){
+  phase="player";
+  enemyIndex=0;
+
+  round++;
+  energy=3;
+  newHand();
+
+  $("log").textContent=
+   "新回合開始，選擇你的卡牌！";
+
+  render();
+ }
 }
 
 function checkEnd(){
-if(!alive(foes).length){finish(true);return true}
-if(!alive(allies).length){finish(false);return true}
-return false;
+ if(!alive(foes).length){
+  finish(true);
+ }else if(!alive(allies).length){
+  finish(false);
+ }
 }
+
 function finish(win){
-gameOver=true;
-$("battle").classList.add("hidden");
-$("result").classList.remove("hidden");
-$("resultTitle").textContent=win?"競技場勝利！":"本次挑戰結束";
-$("resultText").textContent=win?"你的幻獸隊伍贏得了星界競技場的勝利！":"重新組成隊伍，再次挑戰星界競技場吧！";
+ over=true;
+ locked=true;
+ phase="player";
+
+ $("resultTitle").textContent=
+  win?"勝利！":"本場結束";
+
+ $("resultText").textContent=win?
+  "你成功守住星界競技場！":
+  "隊伍需要休整，再試一次吧。";
+
+ $("overlay").hidden=false;
+ render();
+}
+
+function closeResult(){
+ $("overlay").hidden=true;
+}
+
+function newGame(){
+ localStorage.removeItem(SAVE_KEY);
+
+ allies=[
+  make("fire","p"),
+  make("water","p"),
+  make("nature","p")
+ ];
+
+ foes=[
+  make("shadow","e"),
+  make("ice","e"),
+  make("rock","e")
+ ];
+
+ energy=3;
+ round=1;
+ hand=[];
+ locked=false;
+ over=false;
+ phase="player";
+ enemyIndex=0;
+
+ newHand();
+
+ $("overlay").hidden=true;
+ $("log").textContent="新戰鬥開始！選擇卡牌，安排你的回合！";
+
+ render();
+}
+
+$("endTurn").onclick=()=>{
+ if(locked||over)return;
+
+ phase="enemy";
+ enemyIndex=0;
+ saveGame();
+
+ enemyTurn(0);
+};
+
+// 啟動遊戲：優先讀取上次存檔
+const restored=loadGame();
+
+if(restored){
+ render();
+
+ if(over){
+  $("overlay").hidden=false;
+ }else if(phase==="enemy"){
+  locked=true;
+  $("log").textContent="正在恢復上次的對手回合…";
+  render();
+
+  setTimeout(()=>{
+   enemyTurn(enemyIndex);
+  },500);
+ }else{
+  locked=false;
+  $("log").textContent="已讀取上次的戰鬥進度！";
+  render();
+ }
+}else{
+ newGame();
 }
 </script>
 </body>
